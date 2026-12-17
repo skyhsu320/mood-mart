@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <style>@view-transition{navigation:auto}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="MOOD MART 是一間聆聽聲音的互動酒吧。探索情緒光譜與玻璃雕塑，查詢展期，收藏你的專屬酒卡。">
+    <link rel="icon" href="images/previews/logo.webp?v=wave" type="image/webp">
+    <link rel="icon" href="images/mark-white.png" type="image/png" media="(prefers-color-scheme: dark)">
+    <link rel="preload" as="image" href="images/hero-portrait.jpg" media="(max-width:600px) and (max-aspect-ratio:3/5)" fetchpriority="high">
+    <link rel="preload" as="image" href="images/hero.jpg" media="not all and (max-width:600px) and (max-aspect-ratio:3/5)" fetchpriority="high">
+    <link rel="preload" href="fonts/InstrumentSerif-Regular.ttf" as="font" crossorigin>
+    <title>MOOD MART | Taste Your Emotions</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="shape.css">
+    <link rel="stylesheet" href="index.css">
+    <script src="shell.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="resonance.js" defer></script>
+</head>
+<body id="top">
+    <div class="arrival" hidden>
+        <span lang="en">Emotion <i>is Fluid.</i></span>
+        <button class="arrival-skip" type="button">略過開場 <span aria-hidden="true">↗</span></button>
+    </div>
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <main id="main" tabindex="-1">
+        <section class="fluid-hero" aria-labelledby="fluid-title">
+            <div class="frame">
+                <div class="fluid-stage" aria-hidden="true">
+                    <picture>
+                        <source media="(max-width:600px) and (max-aspect-ratio:3/5)" srcset="images/hero-portrait.jpg" width="1200" height="887">
+                        <img class="still" width="1774" height="887" src="images/hero.jpg" alt="" fetchpriority="high">
+                    </picture>
+                    <div class="dye"></div>
+                    <canvas class="score" aria-hidden="true"></canvas>
+                </div>
+                <div class="poster">
+                    <h1 id="fluid-title" lang="en"><span>Emotion</span> <span><i>is Fluid.</i></span></h1>
+                    <p class="chinese">情緒，是流動的。</p>
+                </div>
+                <div class="echo">
+                    <canvas aria-hidden="true"></canvas>
+                    <div class="echo-first">
+                        <h2>餘音，<br>慢慢凝聚。</h2>
+                        <p>聲音停了，心裡還留著一道波紋。</p>
+                    </div>
+                    <div class="echo-last">
+                        <h2>一滴，<br>一種風味。</h2>
+                        <p>此刻的你，會是什麼味道？</p>
+                    </div>
+                </div>
+                <section class="spectrum" aria-labelledby="spectrum-title" hidden>
+                    <div class="spectrum-caption">
+                        <h2 id="spectrum-title">情緒光譜 <span lang="en">Emotion Spectrum</span></h2>
+                        <button type="button" class="spectrum-reset" aria-pressed="true">原色</button>
+                    </div>
+                    <div class="spectrum-options" role="group" aria-label="探索情緒象限">
+                        <!-- 四個水紋對應綻放、漣漪、湧動與沉降，即使無法辨色也能區分。 -->
+                        <button type="button" data-emotion="bloom" aria-pressed="false" aria-label="綻放，第一象限，高愉悅、高喚起"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M12 14V4m0 10C11 7 6 6 3 4m9 10c1-7 6-8 9-10M9 8 7 2m8 6 2-6"/></svg></button>
+                        <button type="button" data-emotion="ease" aria-pressed="false" aria-label="舒展，第二象限，高愉悅、低喚起"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 8c5 0 6-4 10-4s5 4 10 4M4 12c4 0 5-2 8-2s4 2 8 2"/></svg></button>
+                        <button type="button" data-emotion="surge" aria-pressed="false" aria-label="湧動，第三象限，低愉悅、高喚起"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="m2 10 4-3 3 5 5-10 3 9 4-4M8 15l2-2m7 2 4-3"/></svg></button>
+                        <button type="button" data-emotion="settle" aria-pressed="false" aria-label="沉澱，第四象限，低愉悅、低喚起"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 3c6 0 8 4 15 4m-12 1c4 0 7 3 15 3m-10 2c4 1 6 1 11 1"/></svg></button>
+                    </div>
+                    <p class="spectrum-quote" role="status" aria-atomic="true">選一道水紋，觀看情緒如何流動。</p>
+                </section>
+                <div class="hero-note">
+                    <a href="#concept">探索理念 <span aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+        </section>
+        <section class="concept section-space" id="concept">
+            <div class="container statement brief" id="experience">
+                <img class="stream" src="images/liquid-film.jpg" width="2172" height="724" loading="lazy" fetchpriority="low" decoding="async" alt="">
+                <h2 class="section-title" lang="en">More than <em>a drink.</em></h2>
+                <div class="intro">
+                    <p>在 MOOD MART，調酒從一句話開始。選一只杯子，說出此刻的心情，讓聲音的高低與快慢化成風味。搖一搖雪克杯，收下你的情緒酒卡。</p>
+                    <div class="entrances">
+                        <a class="text-link" href="experience.html">走進情緒體驗</a>
+                        <a class="text-link" href="about.html">品牌故事</a>
+                    </div>
+                </div>
+                <a class="sculpture" id="shape" href="experience.html#shape" aria-label="情緒的形狀，前往互動雕塑">
+                    <img src="images/glass-bloom.png" srcset="images/bloom-small.png 530w, images/glass-bloom.png 950w" sizes="(max-width:760px) min(54vw,265px), 510px" width="950" height="950" loading="lazy" fetchpriority="low" decoding="async" alt="">
+                    <span>情緒的形狀</span>
+                </a>
+            </div>
+        </section>
+        <section class="menu-section section-space" id="menu">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 class="section-title" lang="en">Four moods. <em>Four flavors.</em></h2>
+                    <p>愉悅度與喚起度交織出四個情緒象限。</p>
+                </div>
+                <div class="mood-grid">
+                    <!-- 第一象限：綠色 -->
+                    <a class="mood-card green"
+                       href="cards.html#green">
+                        <span class="sample" aria-hidden="true">
+                            <img loading="lazy" fetchpriority="low" decoding="async" alt="" width="1080" height="1620" src="images/previews/01b.webp?v=wave">
+                        </span>
+                        <h3>Euphoria <small>雀躍</small></h3>
+                        <p>高愉悅 × 高喚起</p>
+                    </a>
+                    <!-- 第二象限：黃色 -->
+                    <a class="mood-card yellow"
+                       href="cards.html#yellow">
+                        <span class="sample" aria-hidden="true">
+                            <img loading="lazy" fetchpriority="low" decoding="async" alt="" width="1080" height="1620" src="images/previews/02a.webp?v=wave">
+                        </span>
+                        <h3>Serenity <small>安然</small></h3>
+                        <p>高愉悅 × 低喚起</p>
+                    </a>
+                    <!-- 第三象限：紅色 -->
+                    <a class="mood-card red"
+                       href="cards.html#red">
+                        <span class="sample" aria-hidden="true">
+                            <img loading="lazy" fetchpriority="low" decoding="async" alt="" width="1080" height="1620" src="images/previews/03b.webp?v=wave">
+                        </span>
+                        <h3>Intensity <small>熾烈</small></h3>
+                        <p>低愉悅 × 高喚起</p>
+                    </a>
+                    <!-- 第四象限：藍色 -->
+                    <a class="mood-card blue"
+                       href="cards.html#blue">
+                        <span class="sample" aria-hidden="true">
+                            <img loading="lazy" fetchpriority="low" decoding="async" alt="" width="1080" height="1620" src="images/previews/04a.webp?v=wave">
+                        </span>
+                        <h3>Stillness <small>沉靜</small></h3>
+                        <p>低愉悅 × 低喚起</p>
+                    </a>
+                </div>
+                <a class="text-link" href="cards.html">完整情緒圖鑑</a>
+            </div>
+        </section>
+        <section class="visit-banner section-space" id="visit">
+            <img class="visit-space" src="images/space.jpg" width="1774" height="887" loading="lazy" fetchpriority="low" decoding="async" alt="">
+            <div class="container">
+                <header class="visit-title">
+                    <p class="eyebrow">近期營業</p>
+                    <h2 class="section-title">Meet us <em>at MOOD MART.</em></h2>
+                </header>
+                <div class="exhibition-grid">
+                    <article class="exhibition-item">
+                        <h3 class="exhibition-date">04.12 — 04.15</h3>
+                        <h4>元智大學校內畢業成果展</h4>
+                        <p>詳細展出位置及開放時間待公布</p>
+                    </article>
+                    <article class="exhibition-item">
+                        <h3 class="exhibition-date">05.14 — 05.17</h3>
+                        <h4>華山1914文化創意產業園區</h4>
+                        <p>台北市中正區八德路一段1號<br>展出館別與開放時間待公布</p>
+                        <a class="text-link"
+                           href="https://www.google.com/maps/search/?api=1&query=華山1914文化創意產業園區"
+                           target="_blank"
+                           rel="noopener">
+                            查看地圖 ↗
+                        </a>
+                    </article>
+                </div>
+                <div class="keepsake">
+                    <p>在展場掃描專屬 QR Code，用電子郵件收藏酒卡與故事。</p>
+                    <a class="text-link" href="collection.html">我的情緒收藏</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

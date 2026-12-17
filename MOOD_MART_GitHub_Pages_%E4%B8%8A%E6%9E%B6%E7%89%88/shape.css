@@ -1,0 +1,57 @@
+@font-face{font-family:展題;src:url(fonts/noto-serif-tc-shape.woff2);font-display:swap}
+.spectrum-options{display:flex;gap:6px;margin:0 0 0 -5px}
+.spectrum-options button{width:clamp(47px,3.6vw,68px);aspect-ratio:1;position:relative;display:grid;place-items:center;isolation:isolate;transition:translate .35s}
+.spectrum-options button:before,.spectrum-options button:after{content:"";position:absolute;inset:6px;border-radius:50%;z-index:-1}
+.spectrum-options button:before{background:radial-gradient(ellipse at 34% 15%,#fffe,transparent 26%),radial-gradient(circle at 50% 105%,#fffa,transparent 38%),var(--swatch);box-shadow:inset 0 -4px 6px #10253436,inset 0 0 0 1px #ffffffbd,inset 0 2px 4px #ffffffa6,0 6px 10px -5px #1f36477a}
+.spectrum-options button:after{inset:1px;border:1px solid var(--accent);opacity:0;scale:.8;transition:opacity .4s,scale .55s var(--ease)}
+.spectrum-options button[aria-pressed=true]:after{opacity:1;scale:1}
+.spectrum-options button:is(:hover,:focus-visible){translate:0 -4px}
+.spectrum-options svg{width:45%;fill:none;stroke:#17232a;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+/* 透明雕塑與影子的投射範圍共用一個正方形座標系。 */
+@property --emotion-dark{syntax:"<color>";inherits:true;initial-value:#86AE8C}
+.shape-gallery{position:relative;isolation:isolate;overflow:hidden;background:var(--fog);transition:--emotion-dark 1s}
+.shape-gallery:before{
+    content:"";position:absolute;inset:0;z-index:-2;
+    background:radial-gradient(ellipse 42% 8% at 50% 79%,#ffffffcb,transparent),
+    radial-gradient(ellipse at 53% 66%,#ffffffbf 2%,transparent 63%),
+    linear-gradient(175deg,var(--paper),color-mix(in srgb,var(--emotion-dark) 40%,var(--fog)) 61%,var(--paper) 96%)
+}
+.shape-layout{position:relative;display:grid;align-items:center;grid-template-columns:25% 48% 27%;min-height:94svh;padding-block:6vw}
+.shape-name{position:absolute;top:49%;left:50%;transform:translate(-50%,-55%);z-index:-1;font:italic min(25vw,454px)/1 var(--display);letter-spacing:-.05em;color:#ffffff75;white-space:nowrap}
+.shape-heading{align-self:start}
+.shape-heading p:first-child{font:clamp(38px,4.7vw,86px)/.93 var(--display);letter-spacing:-.046em}
+.shape-heading i{display:block;white-space:nowrap}
+.shape-heading h2{font:clamp(20px,1.65vw,30px)/1.4 展題,var(--song);margin:24px 0 8px;letter-spacing:.1em}
+.shape-heading p:last-child,.shape-caption,#shape-help{font-size:clamp(13px,1vw,17px)}
+.shape-stage{position:relative;width:100%;aspect-ratio:1}
+.shape-art,.shape-light{position:absolute;display:block}
+.shape-light{left:50%;transform:translateX(-50%);pointer-events:none}
+.shape-art{inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab}
+.shape-art:active{cursor:grabbing}
+.shape-controls{align-self:end;position:relative;padding-top:25px}
+.shape-number{font:italic 2.25em/1 var(--display);margin-right:16px;padding-right:16px;border-right:1px solid var(--hairline)}
+.shape-verse{margin:1em 0;font-family:var(--song);font-size:1.08em;min-height:3em}
+#shape-help{margin-top:1.5em}
+#shape-help strong{font-weight:700}
+#shape-help span{display:block;color:#425664;font-size:.92em}
+
+@media(max-width:1050px){
+    .shape-layout{min-height:0;grid-template-columns:26% 43% 31%}
+    .shape-heading p:first-child{font-size:4.9vw}
+    .shape-verse{font-size:1em}
+}
+@media(max-width:760px){
+    .shape-layout{display:flex;flex-direction:column;padding:62px 0 75px;text-align:center}
+    .shape-heading,.shape-controls{align-self:center}
+    .shape-heading p:first-child{font-size:10vw}
+    .shape-heading i{display:inline}
+    .shape-heading h2{margin:16px 0 3px}
+    .shape-name{top:47%;font-size:24vw}
+    .shape-stage{width:min(105%,440px)}
+    .shape-caption{display:flex;align-items:center;justify-content:center}
+    .shape-controls{padding-top:14px;width:100%}
+    .shape-number{font-size:2.4em}
+    .shape-verse{min-height:0;margin:.6em 0}
+    .shape-controls .spectrum-options{justify-content:center;margin:12px 0}
+    #shape-help{margin-top:10px}
+}

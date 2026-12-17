@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <style>@view-transition{navigation:auto}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="從四大情緒象限探索八款公開酒卡，放大、切換與下載圖鑑。">
+    <link rel="icon" href="images/previews/logo.webp?v=wave" type="image/webp">
+    <link rel="icon" href="images/mark-white.png" type="image/png" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="fonts/InstrumentSerif-Regular.ttf" as="font" crossorigin>
+    <title>MOOD MART | 情緒圖鑑</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="coordinates.css">
+    <link rel="stylesheet" href="cards.css">
+    <script src="shell.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="qr-code.js" defer></script>
+    <script src="qr-stamp.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <main id="main" tabindex="-1">
+        <header id="collection" class="card-hero">
+            <div class="container">
+                <p class="eyebrow">情緒圖鑑</p>
+                <h1>
+                    Four moods.<br>
+                    <em>Four flavors.</em>
+                </h1>
+                <p>圖鑑上的 QR Code 連回公開象限。私人收藏請掃展場專屬碼。</p>
+                <a class="button" href="#green">
+                    瀏覽酒卡 ↓
+                </a>
+            </div>
+            <!-- 四個入口直接連到既有酒卡介紹。 -->
+            <div class="collection-index" aria-label="情緒酒卡索引">
+                <a class="green" href="#green"><span>01</span><strong>Euphoria</strong><i aria-hidden="true">✳</i></a>
+                <a class="yellow" href="#yellow"><span>02</span><strong>Serenity</strong><i aria-hidden="true">◉</i></a>
+                <a class="red" href="#red"><span>03</span><strong>Intensity</strong><i aria-hidden="true">✦</i></a>
+                <a class="blue" href="#blue"><span>04</span><strong>Stillness</strong><i aria-hidden="true">≈</i></a>
+            </div>
+        </header>
+        <details class="coordinates container" id="analysis">
+            <summary>情緒座標　/　Valence × Arousal</summary>
+            <div>
+                <div><h2 class="section-title">How do you <em>feel?</em></h2>
+                <p>愉悅度 Valence 由低至高，描述感受的愉快程度。喚起度 Arousal 則從平靜走向活躍。兩軸以 1 至 10 呈現，是藝術轉譯的參考。</p>
+                <a class="text-link" href="experience.html#analysis">聲音與風味的關係 ↗</a></div>
+            <div class="quadrant-area reveal">
+                <p class="axis-title">高喚起 AROUSAL ↑</p>
+                <div class="quadrant-grid">
+                    <a class="quadrant red" href="#red">
+                        <span>Q3</span>
+                        <h3>Intensity</h3>
+                        <p>低愉悅・高喚起</p>
+                    </a>
+                    <a class="quadrant green" href="#green">
+                        <span>Q1</span>
+                        <h3>Euphoria</h3>
+                        <p>高愉悅・高喚起</p>
+                    </a>
+                    <a class="quadrant blue" href="#blue">
+                        <span>Q4</span>
+                        <h3>Stillness</h3>
+                        <p>低愉悅・低喚起</p>
+                    </a>
+                    <a class="quadrant yellow" href="#yellow">
+                        <span>Q2</span>
+                        <h3>Serenity</h3>
+                        <p>高愉悅・低喚起</p>
+                    </a>
+                </div>
+                <div class="score-label">
+                    <span>← 低愉悅</span>
+                    <span>高愉悅 VALENCE →</span>
+                </div>
+                <p class="axis-title">
+                    ↓ 低喚起 AROUSAL
+                </p>
+            </div>
+            </div>
+        </details>
+        <section class="emotion-section green" id="green">
+            <div class="container card-detail">
+                <header class="print">
+                    <h2><span lang="en">Euphoria</span> 雀躍</h2>
+                    <p>高愉悅 × 高喚起　·　GREEN / GIN</p>
+                </header>
+                <div class="folio">
+                    <div class="originals">
+                        <img width="1080" height="1620" loading="lazy" src="images/cards/01a.webp?v=wave" alt="第一象限，雀躍，偏中心。琴酒，馬丁尼杯，高甜高酸，柑橘與細小氣泡。">
+                        <img width="1080" height="1620" loading="lazy" src="images/cards/01b.webp?v=wave" alt="第一象限，雀躍，偏極端。琴酒，馬丁尼杯，高甜高酸，檸檬與草本。">
+                    </div>
+                </div>
+                <details class="notes">
+                    <summary>雀躍的聲音與風味</summary>
+                    <div class="detail-content">
+                        <p class="eyebrow">01 / THE ENERGY OF JOY</p>
+                        <blockquote>「讓此刻的快樂，自由生長。」</blockquote>
+                        <div class="annotations">
+                            <div>
+                                <h3>情緒特徵</h3>
+                                <p>喜悅、興奮、充滿活力，如同情緒正在自由地向外擴張。</p>
+                            </div>
+                            <div>
+                                <h3>聲音與情緒的連結</h3>
+                                <p>較明亮的音高、活躍的語速與較強的聲音能量，可能呈現出較高的情緒喚起程度。</p>
+                            </div>
+                            <div>
+                                <h3>調酒設計理念</h3>
+                                <p>以琴酒 Gin 作為基酒，透過清新的草本香氣與明亮的酸味，呈現充滿生命力的情緒感受。</p>
+                            </div>
+                            <div>
+                                <h3>杯型與色彩</h3>
+                                <p>馬丁尼杯向外延伸的輪廓，象徵能量的擴散。綠色則代表生命力、自由與成長。</p>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+        <section class="emotion-section yellow" id="yellow">
+            <div class="container card-detail">
+                <header class="print">
+                    <h2><span lang="en">Serenity</span> 安然</h2>
+                    <p>高愉悅 × 低喚起　·　YELLOW / RUM</p>
+                </header>
+                <div class="folio">
+                    <div class="originals">
+                        <img width="1080" height="1620" loading="lazy" src="images/cards/02a.webp?v=wave" alt="第二象限，安然，偏中心。蘭姆酒，淺碟杯，高甜低酸，茉莉花香。">
+                        <img width="1080" height="1620" loading="lazy" src="images/cards/02b.webp?v=wave" alt="第二象限，安然，偏極端。蘭姆酒，淺碟杯，高甜低酸，蜂蜜與香草。">
+                    </div>
+                </div>
+                <details class="notes">
+                    <summary>安然的聲音與風味</summary>
+                    <div class="detail-content">
+                        <p class="eyebrow">02 / THE WARMTH OF CALM</p>
+                        <blockquote>「慢一點，也是一種美好。」</blockquote>
+                        <div class="annotations">
+                            <div>
+                                <h3>情緒特徵</h3>
+                                <p>放鬆、滿足、平靜，是一種不必刻意表達的幸福感。</p>
+                            </div>
+                            <div>
+                                <h3>聲音與情緒的連結</h3>
+                                <p>較穩定的音高、平緩的語速與柔和的音量，可能呈現出較低的情緒喚起程度。</p>
+                            </div>
+                            <div>
+                                <h3>調酒設計理念</h3>
+                                <p>以蘭姆酒 Rum 的甘蔗香氣與柔和甜味，表現溫暖、舒適且放鬆的情緒狀態。</p>
+                            </div>
+                            <div>
+                                <h3>杯型與色彩</h3>
+                                <p>圖中的圓潤輪廓象徵柔和與包容，正式杯型待確認。黃色如同午後陽光，傳遞安心與溫暖的感受。</p>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+        <section class="emotion-section red" id="red">
+            <div class="container card-detail">
+                <header class="print">
+                    <h2><span lang="en">Intensity</span> 熾烈</h2>
+                    <p>低愉悅 × 高喚起　·　RED / VODKA</p>
+                </header>
+                <div class="folio">
+                    <div class="originals">
+                        <img width="1080" height="1620" loading="lazy" src="images/cards/03a.webp?v=wave" alt="第三象限，熾烈，偏中心。伏特加，高球杯，低甜高酸，葡萄柚。">
+                        <img width="1080" height="1620" loading="lazy" src="images/cards/03b.webp?v=wave" alt="第三象限，熾烈，偏極端。伏特加，高球杯，低甜高酸，紅莓與檸檬。">
+                    </div>
+                </div>
+                <details class="notes">
+                    <summary>熾烈的聲音與風味</summary>
+                    <div class="detail-content">
+                        <p class="eyebrow">03 / THE POWER OF FEELING</p>
+                        <blockquote>「強烈的情緒，也值得被聆聽。」</blockquote>
+                        <div class="annotations">
+                            <div>
+                                <h3>情緒特徵</h3>
+                                <p>緊張、焦躁、憤怒，是內在能量強烈波動的表現。</p>
+                            </div>
+                            <div>
+                                <h3>聲音與情緒的連結</h3>
+                                <p>較強的音量、快速的語速與明顯的音高變化，可能反映較高的情緒激發程度。</p>
+                            </div>
+                            <div>
+                                <h3>調酒設計理念</h3>
+                                <p>以伏特加 Vodka 作為風味基底，搭配鮮明的酸味與辛香感，呈現情緒中的張力與衝擊。</p>
+                            </div>
+                            <div>
+                                <h3>杯型與色彩</h3>
+                                <p>長杯的垂直線條象徵向上累積的能量。紅色代表強烈、張力與情緒的釋放。</p>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+        <section class="emotion-section blue" id="blue">
+            <div class="container card-detail">
+                <header class="print">
+                    <h2><span lang="en">Stillness</span> 沉靜</h2>
+                    <p>低愉悅 × 低喚起　·　BLUE / WHISKY</p>
+                </header>
+                <div class="folio">
+                    <div class="originals">
+                        <img width="1080" height="1620" loading="lazy" src="images/cards/04a.webp?v=wave" alt="第四象限，沉靜，偏中心。威士忌，厚底矮杯，低甜低酸，木質與冰球。">
+                        <img width="1080" height="1620" loading="lazy" src="images/cards/04b.webp?v=wave" alt="第四象限，沉靜，偏極端。威士忌，厚底矮杯，低甜低酸，煙燻與烘烤。">
+                    </div>
+                </div>
+                <details class="notes">
+                    <summary>沉靜的聲音與風味</summary>
+                    <div class="detail-content">
+                        <p class="eyebrow">04 / THE BEAUTY OF SILENCE</p>
+                        <blockquote>「安靜的時刻，也是你的一部分。」</blockquote>
+                        <div class="annotations">
+                            <div>
+                                <h3>情緒特徵</h3>
+                                <p>低落、疲憊、沉思，如同情緒逐漸向內收斂。</p>
+                            </div>
+                            <div>
+                                <h3>聲音與情緒的連結</h3>
+                                <p>較低的聲音能量、緩慢的語速與較少的音高變化，可能反映較低的情緒喚起程度。</p>
+                            </div>
+                            <div>
+                                <h3>調酒設計理念</h3>
+                                <p>以威士忌 Whisky 的木質香氣與深層風味，象徵沉澱、時間與內在的情緒層次。</p>
+                            </div>
+                            <div>
+                                <h3>杯型與色彩</h3>
+                                <p>圖中穩定的輪廓象徵情緒的沉澱，正式杯型待確認。藍色則傳達安靜、深度與內省。</p>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+        <div class="card-ending"><em>All emotions are welcome.</em> <a class="text-link" href="index.html#visit">近期營業 ↗</a></div>
+    </main>
+    <dialog class="print-view" aria-label="情緒酒卡">
+        <button class="close-view" type="button" aria-label="關閉" autofocus>×</button>
+        <a class="download-view">下載酒卡 ↓</a>
+        <div class="view-art"></div>
+        <div class="view-controls">
+            <button type="button" class="previous" aria-label="上一張">←</button>
+            <output aria-live="polite"></output>
+            <button type="button" class="next" aria-label="下一張">→</button>
+        </div>
+    </dialog>
+</body>
+</html>

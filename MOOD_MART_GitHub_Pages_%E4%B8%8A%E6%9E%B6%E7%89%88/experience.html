@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <style>@view-transition{navigation:auto}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="走進 AI Bartender 的數位酒牆，探索聲音、情緒座標與風味之間的轉換。">
+    <link rel="icon" href="images/previews/logo.webp?v=wave" type="image/webp">
+    <link rel="icon" href="images/mark-white.png" type="image/png" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="fonts/InstrumentSerif-Regular.ttf" as="font" crossorigin>
+    <title>MOOD MART | 情緒體驗</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="shape.css">
+    <link rel="stylesheet" href="coordinates.css">
+    <link rel="stylesheet" href="experience.css">
+    <script src="shell.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="voice.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <main id="main" tabindex="-1">
+        <section class="installation"
+                 id="installation">
+            <!-- 裝置概念圖，非現場紀錄 -->
+            <div class="installation-art">
+                <img src="images/space.jpg" alt="MOOD MART，聲波光影映在玻璃酒牆上的裝置概念圖" fetchpriority="high" width="1774" height="887">
+                <h1>AI <em>Bartender.</em></h1>
+                <p class="art-note">INSTALLATION CONCEPT</p>
+            </div>
+            <div class="container prologue">
+                <h2>一間懂得聆聽的酒吧。</h2>
+                <p>在展場的數位酒牆前，從貨架挑一只杯子。把它帶到吧台，讓 AI Bartender 聆聽你的聲音，看光影沿著酒牆流動。<br><a class="text-link" href="#experience">從選杯開始</a></p>
+            </div>
+        </section>
+        <section class="section-space" id="experience">
+            <div class="container journey">
+                <div class="section-heading reveal">
+                    <div>
+                        <h2 class="section-title">From voice <em>to flavor.</em></h2>
+                        <p>從一句話，到一杯屬於你的情緒調酒。</p>
+                    </div>
+                </div>
+                <canvas class="score" aria-hidden="true"></canvas>
+                <div class="steps">
+                    <article>
+                        <span>01</span>
+                        <h3 lang="en">Select</h3>
+                        <p>從貨架選一只喜歡的杯子，在感應區開始這次調製。</p>
+                    </article>
+                    <article>
+                        <span>02</span>
+                        <h3 lang="en">Speak</h3>
+                        <p>對著裝置說一句此刻想說的話。語氣裡的輕重、高低與停頓，成了這杯調酒的材料。</p>
+                    </article>
+                    <article>
+                        <span>03</span>
+                        <h3 lang="en">Analyze</h3>
+                        <p>裝置讀取聲音能量、音高與語速，將這次聲音放在愉悅度與喚起度組成的座標上。</p>
+                    </article>
+                    <article>
+                        <span>04</span>
+                        <h3 lang="en">Shake</h3>
+                        <p>拿起雪克杯，搖出自己的節拍。隨著你的動作，光影在數位酒牆上交疊，混合成虛擬調酒。</p>
+                    </article>
+                    <article>
+                        <span>05</span>
+                        <h3 lang="en">Discover</h3>
+                        <p>掃描裝置上的專屬 QR Code 預覽酒卡。想帶走這次體驗，再用電子郵件驗證並收藏。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+        <section class="shape-gallery" id="shape" aria-labelledby="shape-title" hidden>
+            <div class="container shape-layout">
+                <header class="shape-heading">
+                    <p lang="en">The Shape <i>of Emotion</i></p>
+                    <h2 id="shape-title">情緒的形狀</h2>
+                    <p>如果情緒能被看見，它會是什麼形狀？</p>
+                </header>
+                <p class="shape-name" lang="en" aria-hidden="true"></p>
+                <div class="shape-stage">
+                    <canvas class="shape-light" aria-hidden="true"></canvas>
+                    <canvas class="shape-art" tabindex="0" aria-label="情緒形狀互動畫布" aria-describedby="shape-help"></canvas>
+                </div>
+                <div class="shape-controls">
+                    <div class="shape-label" aria-live="polite" aria-atomic="true">
+                        <p class="shape-caption"><span class="shape-number"></span><span class="shape-dimensions"></span></p>
+                        <p class="shape-verse"></p>
+                    </div>
+                    <div class="spectrum-options" role="group" aria-label="切換展品形態">
+                        <button type="button" data-emotion="bloom" aria-pressed="false" aria-label="綻放，第一象限，高愉悅、高喚起"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M12 14V4m0 10C11 7 6 6 3 4m9 10c1-7 6-8 9-10M9 8 7 2m8 6 2-6"/></svg></button>
+                        <button type="button" data-emotion="ease" aria-pressed="false" aria-label="舒展，第二象限，高愉悅、低喚起"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 8c5 0 6-4 10-4s5 4 10 4M4 12c4 0 5-2 8-2s4 2 8 2"/></svg></button>
+                        <button type="button" data-emotion="surge" aria-pressed="false" aria-label="湧動，第三象限，低愉悅、高喚起"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="m2 10 4-3 3 5 5-10 3 9 4-4M8 15l2-2m7 2 4-3"/></svg></button>
+                        <button type="button" data-emotion="settle" aria-pressed="false" aria-label="沉澱，第四象限，低愉悅、低喚起"><svg viewBox="0 0 24 16" aria-hidden="true"><path d="M3 3c6 0 8 4 15 4m-12 1c4 0 7 3 15 3m-10 2c4 1 6 1 11 1"/></svg></button>
+                    </div>
+                    <p id="shape-help"><strong>輕觸雕塑</strong>看光紋，<strong>左右拖曳</strong>轉動玻璃、牽引色液<span>方向鍵牽引，空白鍵觸發共鳴</span></p>
+                </div>
+            </div>
+        </section>
+        <section class="container section-space"
+                 id="analysis">
+            <div class="reveal">
+                <h2 class="section-title">How do you <em>feel?</em></h2>
+                <p class="body-copy">
+                    MOOD MART 以情緒的愉悅度與喚起度
+                    作為兩個分析維度，
+                    將情緒分為四種不同的象限。聲音能量（RMS）描述音量強弱，音高（Hz）描繪聲音高低，語速則留下節奏。這些線索共同參與調製。
+                </p>
+            </div>
+                <div class="analysis-grid">
+                <article class="analysis-item reveal">
+                    <h3>Valence</h3>
+                    <h4>愉悅度</h4>
+                    <p>
+                        描述情緒偏向愉悅或不愉悅的程度。
+                        分數越高，代表情緒越偏向正向感受。
+                    </p>
+                    <div class="score-line"></div>
+                    <div class="score-label">
+                        <span>1 低愉悅</span>
+                        <span>10 高愉悅</span>
+                    </div>
+                </article>
+                    <article class="analysis-item reveal">
+                    <h3>Arousal</h3>
+                    <h4>喚起度</h4>
+                    <p>
+                        描述情緒的活躍與激發程度。
+                        分數越高，代表情緒的能量越強。
+                    </p>
+                    <div class="score-line"></div>
+                    <div class="score-label">
+                        <span>1 低喚起</span>
+                        <span>10 高喚起</span>
+                    </div>
+                </article>
+            </div>
+<!-- 情緒象限圖 -->
+            <div class="quadrant-area reveal">
+                <p class="axis-title">高喚起 AROUSAL ↑</p>
+                <div class="quadrant-grid">
+                    <a class="quadrant red" href="cards.html#red">
+                        <span>Q3</span>
+                        <h3>Intensity</h3>
+                        <p>低愉悅・高喚起</p>
+                    </a>
+                    <a class="quadrant green" href="cards.html#green">
+                        <span>Q1</span>
+                        <h3>Euphoria</h3>
+                        <p>高愉悅・高喚起</p>
+                    </a>
+                    <a class="quadrant blue" href="cards.html#blue">
+                        <span>Q4</span>
+                        <h3>Stillness</h3>
+                        <p>低愉悅・低喚起</p>
+                    </a>
+                    <a class="quadrant yellow" href="cards.html#yellow">
+                        <span>Q2</span>
+                        <h3>Serenity</h3>
+                        <p>高愉悅・低喚起</p>
+                    </a>
+                </div>
+                <div class="score-label">
+                    <span>← 低愉悅</span>
+                    <span>高愉悅 VALENCE →</span>
+                </div>
+                <p class="axis-title">
+                    ↓ 低喚起 AROUSAL
+                </p>
+            </div>
+            <div class="blend">
+                <h3>從座標，到杯中。</h3>
+                <p>雀躍的綠映著草本與酸香，安然的黃帶出溫柔的甜。熾烈的紅收進辛香，沉靜的藍讓木質尾韻慢慢浮現。裝置把這組風味與當次聲音的故事，收在同一張專屬酒卡裡。</p>
+                <a class="text-link" href="cards.html">對照八張公開酒卡</a>
+            </div>
+            <p class="small-note">
+                情緒分析是互動藝術體驗的一部分，
+                並非心理診斷。
+                聲音特徵僅作為情緒推估的參考。
+                實際評分門檻依最終裝置系統為準。
+            </p>
+        </section>
+    </main>
+</body>
+</html>
