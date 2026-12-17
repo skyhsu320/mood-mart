@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <style>@view-transition{navigation:auto}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="images/previews/logo.webp?v=wave" type="image/webp">
+    <link rel="icon" href="images/mark-white.png" type="image/png" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="fonts/InstrumentSerif-Regular.ttf" as="font" crossorigin>
+    <title>MOOD MART | 專屬酒卡領取</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="private.css">
+    <script src="shell.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="claim.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <main id="main" tabindex="-1">
+        <section class="gateway" id="claim">
+            <div class="souvenir"><img src="images/fluid-study.jpg" alt="" width="1254" height="1254"></div>
+            <div class="entry">
+                <p class="salute" lang="en">Yours <em>to keep.</em></p>
+                <h1>專屬酒卡領取</h1>
+                <div id="preview" hidden><h3></h3><p></p></div>
+                <p class="notice" role="status" aria-atomic="true">正在讀取…</p>
+                <a href="login.html?next=claim" id="identify" class="action" hidden>用電子郵件登入</a>
+                <button class="action" id="save" hidden>收藏這張酒卡</button>
+                <button class="text-link" id="retry" hidden>重新讀取 ↻</button>
+                <a class="text-link" href="collection.html">我的情緒收藏</a>
+                <button type="button" class="signout" hidden>登出</button>
+                <p class="privacy">收藏預設為私人。只保存帳號、酒卡與聲音分析資料，不保存錄音。可在收藏中刪除酒卡。</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

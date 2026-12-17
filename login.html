@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <style>@view-transition{navigation:auto}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="images/previews/logo.webp?v=wave" type="image/webp">
+    <link rel="icon" href="images/mark-white.png" type="image/png" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="fonts/InstrumentSerif-Regular.ttf" as="font" crossorigin>
+    <title>MOOD MART | 電子郵件登入</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="private.css">
+    <script src="shell.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="login.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <main id="main" tabindex="-1">
+        <section class="gateway">
+            <div class="souvenir"><img src="images/fluid-study.jpg" alt="" width="1254" height="1254"></div>
+            <div class="entry">
+                <p class="salute" lang="en">Welcome <em>back.</em></p>
+                <h1>電子郵件登入</h1>
+                <p id="purpose">用一封信，打開你的情緒收藏。</p>
+                <form id="email-form">
+                    <label for="email">電子郵件</label>
+                    <input type="email" id="email" required autocomplete="email" autocapitalize="none" placeholder="you@example.com" maxlength="254">
+                    <button class="action" disabled>寄送驗證碼 ↗</button>
+                </form>
+                <form id="verify-form" hidden>
+                    <label for="otp">一次性驗證碼</label>
+                    <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required minlength="6" maxlength="10" placeholder="輸入信中的數字">
+                    <button class="action">驗證並繼續 ↗</button>
+                    <div class="tools"><button type="button" id="change">更換信箱</button><button type="button" id="resend">重新寄送</button></div>
+                </form>
+                <p class="notice" role="status" aria-atomic="true">正在讀取…</p>
+                <a id="continue" class="text-link" hidden>繼續 ↗</a>
+                <button type="button" class="signout" hidden>登出</button>
+                <p class="privacy">收藏預設為私人。只保存帳號、酒卡與聲音分析資料，不保存錄音。可在收藏中刪除酒卡。</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

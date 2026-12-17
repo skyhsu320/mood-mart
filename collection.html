@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <style>@view-transition{navigation:auto}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="images/previews/logo.webp?v=wave" type="image/webp">
+    <link rel="icon" href="images/mark-white.png" type="image/png" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="fonts/InstrumentSerif-Regular.ttf" as="font" crossorigin>
+    <title>MOOD MART | 我的情緒收藏</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="private.css">
+    <link rel="stylesheet" href="collection.css">
+    <script src="shell.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="collection.js" defer></script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <main id="main" tabindex="-1">
+        <section class="gateway" id="edition">
+            <div class="souvenir"><img src="images/fluid-study.jpg" alt="" width="1254" height="1254"></div>
+            <div class="entry">
+                <p class="salute" lang="en">My <em>collection.</em></p>
+                <h1>我的情緒收藏</h1>
+                <div class="metadata" hidden>
+                    <p id="mood"></p><h2 id="title"></h2><p id="date"></p>
+                    <p id="serial"></p>
+                    <div class="tools" id="switch">
+                        <button aria-label="上一張" id="previous">←</button><output></output>
+                        <button aria-label="下一張" id="next">→</button>
+                    </div>
+                    <a href="#voice" class="text-link">聲音與故事</a>
+                </div>
+                <p class="notice" role="status" aria-atomic="true">正在讀取…</p>
+                <a href="login.html" id="identify" class="action" hidden>用電子郵件登入</a>
+                <a href="index.html#visit" class="text-link" id="visit-link" hidden>近期營業</a>
+                <button class="text-link" id="retry" hidden>重新讀取 ↻</button>
+                <button type="button" class="signout" hidden>登出</button>
+            </div>
+        </section>
+        <section id="voice" class="container record" hidden>
+            <div><h2>聲音的紋理</h2><p id="words"></p></div>
+            <div><dl></dl><p class="privacy">僅呈現當次裝置提供的數值，未取得的項目留白。情緒座標是創作線索，無關心理診斷。</p></div>
+        </section>
+        <section id="story" hidden>
+            <div class="container record">
+                <div><h2>酒卡背後的故事</h2></div>
+                <div><p id="verse"></p><p class="privacy" id="source"></p></div>
+            </div>
+        </section>
+        <section class="container record" id="archive" hidden>
+            <div>
+                
+                <h2>歷次情緒收藏</h2>
+                <div class="tools">
+                    <button id="download">下載酒卡 ↓</button><button id="share">分享酒卡</button>
+                    <button id="remove">刪除此卡</button>
+                </div>
+                <p class="privacy">下載與分享只含卡面與專屬名稱。刪除會一併移除該卡的分析數值與故事，原領取碼無法再使用。</p>
+                <p id="feedback" role="status"></p>
+            </div>
+            <ol></ol>
+        </section>
+        <dialog id="confirm">
+            <h2>確定刪除這張酒卡？</h2>
+            <p>此操作無法復原。</p>
+            <form method="dialog" class="tools"><button value="cancel" autofocus>取消</button><button value="delete">永久刪除</button></form>
+        </dialog>
+    </main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* 私人酒卡佔據主要視野，切換保留在題名旁。 */
+#edition:has(.printed){min-height:94svh;grid-template-columns:minmax(0,570px) minmax(0,480px);gap:8vw}
+#edition .printed img{width:min(85%,46svh,480px)}
+#edition .printed+.entry .salute{display:none}
+#edition .printed+.entry h1{font-size:1em;letter-spacing:.15em;color:var(--accent);margin-bottom:2em}
+#title{font:400 clamp(30px,3.4vw,58px)/1.45 var(--song);margin:.2em 0 .5em}
+#mood{display:flex;align-items:center;gap:12px}
+#mood:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--tone)}
+#serial{font-size:12px;color:var(--accent);letter-spacing:.04em}
+#switch{max-width:220px;margin-top:1.5em}
+#switch button{text-decoration:none;font-size:23px;box-shadow:var(--lens);border-radius:50%;background:var(--frost)}
+#switch output{font:italic 24px var(--display)}
+.record{padding-block:var(--pad);overflow-wrap:anywhere;max-width:1230px}
+.record h2{font-size:clamp(26px,2.65vw,48px)}
+#voice{text-align:center}
+#words{font:1.15em/1.65 var(--song);letter-spacing:.15em;color:var(--accent)}
+.record dl{display:flex;justify-content:space-evenly;gap:2.25em 1em;flex-wrap:wrap;margin:clamp(40px,5.5vw,96px) auto}
+.record dl>div{border-top:1px solid var(--hairline);padding-top:1.4em;display:flex;flex-direction:column-reverse;gap:.8em;min-width:15%}
+.record dt{font-size:.9em;color:var(--accent)}
+.record dd{font:clamp(26px,2.45vw,44px)/1.2 var(--display),var(--song);letter-spacing:0}
+#story{
+    --accent:#c9d4db;color:var(--paper);background:radial-gradient(ellipse at 0% 100%,color-mix(in srgb,var(--tone) 25%,var(--ink)),transparent 72%),var(--ink)
+}
+#story .record{max-width:40em}
+#story h2{border-left:2px solid var(--tone);padding-left:1em;font-size:1em;letter-spacing:.16em;color:var(--accent);margin-bottom:2.2em}
+#verse{font:clamp(20px,1.85vw,32px)/2.1 var(--song);letter-spacing:.06em;white-space:pre-line}
+#source{text-align:right;margin-top:2.8em}
+#archive{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);column-gap:12%;align-items:start}
+#archive ol{list-style:none;display:grid;gap:32px}
+#archive li button{border-top:1px solid var(--hairline);padding-top:24px;width:100%;display:flex;gap:clamp(12px,2vw,36px);align-items:center;text-align:left;line-height:1.6;overflow-wrap:anywhere}
+#archive li img{width:clamp(64px,6vw,108px);box-shadow:0 10px 24px -12px #1114}
+#archive li span{flex:1;min-width:0;font:1.22em/1.6 var(--song)}
+#archive li small{display:block;font:14px/1.75 Arial,sans-serif;margin-top:.5em;color:var(--accent)}
+#archive li b{font-size:13px;font-weight:400;color:var(--accent)}
+#archive li button[aria-current] img{outline:2px solid var(--tone);outline-offset:5px}
+#confirm{margin:auto;width:min(450px,90%);padding:28px;border:none;background:var(--paper);color:inherit}
+#confirm::backdrop{background:#52677466;backdrop-filter:blur(9px)}
+@media(max-width:760px){
+    #edition:has(.printed){gap:38px}
+    #edition .printed img{width:min(62vw,36svh,290px)}
+    #edition .printed+.entry h1{margin-bottom:1.25em}
+    #switch{max-width:none}
+    .record dl>div{min-width:44%}
+    .record dt{font-size:13px}
+    #archive{display:block}
+    #archive ol{margin-top:44px}
+    #archive li small{font-size:13px}
+}
