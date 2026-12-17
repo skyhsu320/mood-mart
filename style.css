@@ -188,6 +188,10 @@ main:focus{outline:none}
     .site-logo{width:112px;margin-right:auto}
     .menu-button{width:44px;flex:none}
     .menu-button span{width:30px}
+    /* 手機選單：以 CSS 細線箭頭取代 iOS 的藍色 Emoji，保留原本的箭頭方向與互動。 */
+    .menu-panel a > span[aria-hidden="true"]{position:relative;display:block;flex:none;width:16px;height:16px;font-size:0;line-height:0;letter-spacing:0}
+    .menu-panel a > span[aria-hidden="true"]::before{content:"";position:absolute;left:3px;top:12px;width:14px;height:1.5px;background:currentColor;border-radius:1px;transform:rotate(-45deg);transform-origin:left center}
+    .menu-panel a > span[aria-hidden="true"]::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor}
     .brand-signature{display:none}
     .sound-toggle{gap:7px}
     .sound-toggle span{gap:2px}
