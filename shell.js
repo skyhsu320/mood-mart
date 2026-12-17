@@ -9,7 +9,7 @@
         ['品牌首頁','index.html#top'], ['品牌故事','about.html'],
         ['情緒體驗','experience.html'], ['情緒圖鑑','cards.html'],
         ['近期營業','index.html#visit'], ['品牌夥伴','#partners'],
-        ['我的情緒收藏','collection.html']
+        ['我的情緒收藏','https://mood-mart-backend.onrender.com/collection.html']
     ];
     const main = document.getElementById('main');
     main.insertAdjacentHTML('beforebegin', `    <header class="site-header">
@@ -23,7 +23,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="mute" d="m17 10 5 5m0-5-5 5"/></svg>
                 <span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
             </button>
-            <a class="account" href="login.html" aria-label="電子郵件登入">
+            <a class="account" href="https://mood-mart-backend.onrender.com/login.html" aria-label="電子郵件登入">
                 <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="9" r="4.7"/><path d="M4 24c1-10 19-10 20 0"/></svg>
             </a>
             <button class="menu-button" type="button" popovertarget="main-menu"

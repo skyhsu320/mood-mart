@@ -1,9 +1,29 @@
+// GitHub Pages 導覽橋接：登入、領取及收藏於正式後端的同源環境處理。
+// 公開頁不跨站呼叫 API、不傳送登入資料、不在前端儲存金鑰。
+(() => {
+    const backend = 'https://mood-mart-backend.onrender.com';
+    const page = location.pathname.split('/').pop();
+    if (location.protocol !== 'https:' || location.origin === backend ||
+        !['login.html', 'collection.html', 'claim.html'].includes(page)) return;
+    const target = new URL('/' + page, backend);
+    if (page === 'login.html' && new URLSearchParams(location.search).get('next') === 'claim') {
+        target.searchParams.set('next', 'claim');
+    }
+    if (page === 'collection.html' && location.hash === '#saved') target.hash = 'saved';
+    if (page === 'claim.html') {
+        const token = new URLSearchParams(location.hash.slice(1)).get('token') ??
+            new URLSearchParams(location.search).get('token');
+        // 專屬憑證保留在 fragment，不將任何領取碼送入 HTTP 查詢參數。
+        if (token && /^[a-f0-9]{64}$/.test(token)) target.hash = 'token=' + token;
+    }
+    location.replace(target.href);
+})();
 // 私人流程只呼叫同源服務。瀏覽器腳本無法讀取登入或待領取 Cookie。
 const MM = (() => {
     const PUBLIC_PREVIEW = true; // GitHub Pages 展示版，正式 API 串接完成後才可停用。
     const find = selector => document.querySelector(selector);
     const messages = {
-        setup:'目前為 GitHub Pages 公開展示版，登入、私人收藏與領取服務尚未啟用。',
+        setup:'請由頁面上的登入或私人收藏入口前往正式會員服務。',
         offline:'無法連線，請檢查網路後重試。',
         expired:'登入已失效，請重新驗證電子郵件。',
         guest:'登入後即可查看私人酒卡。',
