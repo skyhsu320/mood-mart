@@ -1,3 +1,8 @@
+// 舊版引擎缺少 ES2022 自有屬性檢查，於共用腳本載入前補足。
+if(!Object.hasOwn)Object.defineProperty(Object,'hasOwn',{
+    value:(object,key)=>Object.prototype.hasOwnProperty.call(object,key),
+    configurable:true,writable:true
+});
 // 只在這裡維護已確認的公開資料，空陣列不會產生空白卡片。
 (() => {
     const credits = {
@@ -72,7 +77,8 @@
     const compact=matchMedia('(max-width:960px)');
     const layout=()=>{directory.open=!compact.matches||location.hash==='#partners'};
     layout();
-    compact.addEventListener('change',layout);
+    if(compact.addEventListener)compact.addEventListener('change',layout);
+    else compact.addListener(layout);
     addEventListener('hashchange',()=>{if(location.hash==='#partners')directory.open=true});
     document.querySelector('#main-menu').addEventListener('click',e=>{
         if(e.target.closest('a[href="#partners"]'))directory.open=true;
@@ -91,7 +97,7 @@
     }
     const list=document.querySelector('.team-grid');
     if(list && credits.people.length){
-        list.replaceChildren();
+        list.textContent='';
         for (const {name,role} of credits.people){
             const person=node('article','');
             person.className='team-member';

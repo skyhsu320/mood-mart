@@ -14,9 +14,9 @@
     content:"";position:absolute;inset:0;z-index:-2;
     background:radial-gradient(ellipse 42% 8% at 50% 79%,#ffffffcb,transparent),
     radial-gradient(ellipse at 53% 66%,#ffffffbf 2%,transparent 63%),
-    linear-gradient(175deg,var(--paper),color-mix(in srgb,var(--emotion-dark) 40%,var(--fog)) 61%,var(--paper) 96%)
+    linear-gradient(175deg,var(--paper),var(--glass-fog,color-mix(in srgb,var(--emotion-dark) 40%,var(--fog))) 61%,var(--paper) 96%)
 }
-.shape-layout{position:relative;display:grid;align-items:center;grid-template-columns:25% 48% 27%;min-height:94svh;padding-block:6vw}
+.shape-layout{position:relative;display:grid;align-items:center;grid-template-columns:25% 48% 27%;min-height:94vh;min-height:94svh;padding-block:6vw}
 .shape-name{position:absolute;top:49%;left:50%;transform:translate(-50%,-55%);z-index:-1;font:italic min(25vw,454px)/1 var(--display);letter-spacing:-.05em;color:#ffffff75;white-space:nowrap}
 .shape-heading{align-self:start}
 .shape-heading p:first-child{font:clamp(38px,4.7vw,86px)/.93 var(--display);letter-spacing:-.046em}
@@ -54,4 +54,11 @@
     .shape-verse{min-height:0;margin:.6em 0}
     .shape-controls .spectrum-options{justify-content:center;margin:12px 0}
     #shape-help{margin-top:10px}
+}
+
+@supports not (translate:0 1px){
+    .spectrum-options button{transition:transform .35s}
+    .spectrum-options button:hover,.spectrum-options button:focus{transform:translateY(-4px)}
+    .spectrum-options button:after{transform:scale(.8);transition:opacity .4s,transform .55s var(--ease)}
+    .spectrum-options button[aria-pressed=true]:after{transform:scale(1)}
 }

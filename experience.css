@@ -1,10 +1,10 @@
-.installation-art{position:relative;overflow:hidden;height:clamp(408px,49vw,82svh);display:flex;align-items:end;justify-content:flex-end;padding:2.1vw var(--edge);isolation:isolate}
+.installation-art{position:relative;overflow:hidden;height:clamp(408px,49vw,82vh);height:clamp(408px,49vw,82svh);display:flex;align-items:end;justify-content:flex-end;padding:2.1vw var(--edge);isolation:isolate}
 .installation-art img,.installation-art:before{position:absolute;inset:0;z-index:-2;object-fit:cover;height:100%}
 .installation-art img{filter:saturate(.55)}
 .installation-art:before{content:"";z-index:-1;background:linear-gradient(var(--fog),#e3e9ed99 31%,transparent 57%,transparent 77%,#e3e9edca)}
 .installation-art p{color:var(--ink);margin:0;border-left:1px solid var(--brand);padding-left:1.2em}
 /* 將展場的波形留在標題下方 */
-.installation-art h1{position:absolute;top:clamp(95px,8.9vw,178px);left:var(--edge);font:400 min(11vw,18svh)/.95 var(--display);letter-spacing:-.055em}
+.installation-art h1{position:absolute;top:clamp(95px,8.9vw,178px);left:var(--edge);font:400 min(11vw,18vh)/.95 var(--display);font:400 min(11vw,18svh)/.95 var(--display);letter-spacing:-.055em}
 .installation-art em{color:#314857;text-shadow:0 0 .18em var(--paper)}
 .prologue,.blend{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding-top:clamp(36px,5vw,92px)}
 .prologue h2,.blend h3{font:400 clamp(24px,2.6vw,50px)/1.5 var(--song)}
@@ -18,10 +18,10 @@
 .journey .section-title{font-size:min(8.6vw,152px);margin-bottom:.25em}
 .journey .section-heading p{color:var(--accent)}
 .journey .score,.steps{grid-area:2/1}
-.journey .score{position:sticky;top:38svh;align-self:start;justify-self:center;width:38%;height:20svh;mask-image:linear-gradient(90deg,transparent,black 35% 65%,transparent)}
+.journey .score{position:sticky;top:38vh;top:38svh;align-self:start;justify-self:center;width:38%;height:20vh;height:20svh;mask-image:linear-gradient(90deg,transparent,black 35% 65%,transparent)}
 .steps{position:relative;display:grid;grid-auto-rows:1fr}
 .steps:before{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:linear-gradient(transparent,var(--mist) 12% 88%,transparent)}
-.steps article{position:relative;display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:baseline;gap:12px 18px;width:50%;min-height:clamp(216px,31svh,390px);padding:24px 12% 24px 4%;transition:color .55s}
+.steps article{position:relative;display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:baseline;gap:12px 18px;width:50%;min-height:clamp(216px,31vh,390px);min-height:clamp(216px,31svh,390px);padding:24px 12% 24px 4%;transition:color .55s}
 .steps article:nth-child(even){justify-self:end;padding-inline:12% 4%}
 .steps article:after{content:"";position:absolute;top:50%;right:0;translate:50% -50%;width:12px;height:12px;border:1px solid #fff;background:var(--metal);box-shadow:var(--lens);border-radius:50%;transition:box-shadow .6s,background .5s}
 .steps article:nth-child(even):after{left:0;translate:-50% -50%}
@@ -46,7 +46,7 @@
 .blend{grid-column:1/-1;border-top:1px solid var(--mist)}
 .blend a{grid-column:2;justify-self:start;margin:0}
 @media(max-width:760px){
-    .installation-art{height:clamp(390px,62svh,720px);padding:0 var(--edge) 18px}
+    .installation-art{height:clamp(390px,62vh,720px);height:clamp(390px,62svh,720px);padding:0 var(--edge) 18px}
     .installation-art h1{font-size:17vw;top:94px}
     .installation-art em{display:block;margin-left:14vw}
     .installation-art p{font-size:10px;letter-spacing:.06em}
@@ -60,8 +60,16 @@
     .journey em{display:block}
     .journey .section-heading p{margin-top:18px;font-size:14px}
     .steps:before{left:12px}
-    .steps article,.steps article:nth-child(even){width:100%;padding:30px 0 30px 48px;min-height:29svh;gap:12px}
+    .steps article,.steps article:nth-child(even){width:100%;padding:30px 0 30px 48px;min-height:29vh;min-height:29svh;gap:12px}
     .steps article:after,.steps article:nth-child(even):after{left:12px;translate:-50% -50%}
     .steps p{max-width:24em}
     .journey .score{width:42%;justify-self:end;opacity:.28}
+}
+
+@supports not (translate:0 1px){
+    .steps article:after{transform:translate(50%,-50%)}
+    .steps article:nth-child(even):after{transform:translate(-50%,-50%)}
+    .steps h3{transition:transform .65s var(--ease)}
+    .steps .playing h3{transform:translateX(.16em)}
+    @media(max-width:760px){.steps article:after{transform:translate(-50%,-50%)}}
 }

@@ -1,16 +1,43 @@
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-// 每幀只讀取快取的偏好值，所有畫布在同一次通知中切換。
-let motionDisabled=reducedMotion.matches;
-reducedMotion.addEventListener('change',event=>{motionDisabled=event.matches});
+// 各區獨立掛載，個別畫布或瀏覽器 API 失敗時其餘段落仍可操作。
+function mountEffect(fn,...args){
+    try{return fn(...args)}catch(error){console.warn(fn.name,error)}
+}
+function watchSize(element,callback){
+    if(window.ResizeObserver)new ResizeObserver(callback).observe(element);
+    else {
+        addEventListener('resize',callback);
+        addEventListener('pageshow',callback);
+        callback();
+    }
+}
+function observeScenes(callback,options){
+    if(window.IntersectionObserver)return new IntersectionObserver(callback,options);
+    const nodes=new Set(),margin=parseFloat(options && options.rootMargin)||0;
+    let ticket=0;
+    function scan(){
+        ticket=0;
+        callback(Array.from(nodes,target=>{
+            const box=target.getBoundingClientRect();
+            return {target,isIntersecting:box.bottom>=-margin&&box.top<=innerHeight+margin};
+        }));
+    }
+    function queue(){if(!ticket)ticket=requestAnimationFrame(scan)}
+    const events=['scroll','resize','load','pageshow'];
+    events.forEach(type=>addEventListener(type,queue,{passive:true}));
+    return {
+        observe(node){nodes.add(node);queue()},
+        disconnect(){nodes.clear();events.forEach(type=>removeEventListener(type,queue));cancelAnimationFrame(ticket)}
+    };
+}
 const menu=document.querySelector('.menu-panel');
 const toggle=document.querySelector('.menu-button');
 const bar=document.querySelector('.site-header');
 
 // 原生浮層保留點擊外部與 Esc。舊版瀏覽器使用相同鍵盤行為。
-if (typeof menu.hidePopover==='function') {
+if (menu && typeof menu.hidePopover==='function') {
     menu.addEventListener('toggle',event=>bar.classList.toggle('opened',event.newState==='open'));
     menu.addEventListener('click',e=>{ if(e.target.closest('a')) menu.hidePopover(); });
-} else {
+} else if(menu&&toggle) {
     const show=value=>{
         menu.hidden=!value;
         bar.classList.toggle('opened',value);
@@ -27,6 +54,7 @@ if (typeof menu.hidePopover==='function') {
 let lastY=0;
 function navigate(){
     const y=Math.max(0,scrollY);
+    if(!bar)return;
     bar.classList.toggle('solid',y>45);
     if(Math.abs(y-lastY)>6||y<60){
         bar.classList.toggle('away',y>lastY&&y>95);
@@ -38,63 +66,89 @@ navigate();
 
 // 每次工作階段只播放一次，捲動、按鍵或點擊都可中止。
 function playArrival(overlay){
+    if(location.hash||scrollY)return;
     try {
-        if(motionDisabled||location.hash||scrollY||sessionStorage.getItem('mm2.arrival')) return;
+        if(sessionStorage.getItem('mm2.arrival'))return;
         sessionStorage.setItem('mm2.arrival','seen');
-    } catch {return}
-    // 在首幀載入字型和圖片後揭幕，避免低階顯示卡在首次繪圖時跳掉整段動畫。
+    }catch{}
     overlay.hidden=false;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if(!overlay.hidden)overlay.classList.add('opening');
-    }));
-    const controller=new AbortController();
-    const timeout=setTimeout(finish,2400);
-    const options={signal:controller.signal};
+    const events=['keydown','pointerdown','touchstart','scroll','pagehide'];
+    let timeout;
     function finish(){
         clearTimeout(timeout);
         overlay.hidden=true;
-        controller.abort();
+        events.forEach(type=>removeEventListener(type,finish));
+        overlay.removeEventListener('click',finish);
+        overlay.removeEventListener('animationend',end);
     }
-    for(const event of ['keydown','pointerdown','scroll','pagehide']) window.addEventListener(event,finish,options);
-    overlay.addEventListener('click',finish,options);
-    reducedMotion.addEventListener('change',finish,options);
-    overlay.addEventListener('animationend',e=>{if(e.target===overlay)finish()},options);
+    function end(e){if(e.animationName==='curtain')finish()}
+    events.forEach(type=>addEventListener(type,finish,{passive:true}));
+    overlay.addEventListener('click',finish);
+    overlay.addEventListener('animationend',end);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(overlay.hidden)return;
+        overlay.classList.add('opening');
+        timeout=setTimeout(finish,3000);
+    }));
 }
 
 const clamp=x=>Math.max(0,Math.min(1,x));
 const moods=['bloom','ease','surge','settle'];
 const colors=['green','yellow','red','blue'];
 
-// 原生換頁不攔截連結，直接開啟 html 時補上水面的揭幕。
+// 等實際快照就緒。沒有快照或被取消時，在目的頁播放同一條橢圓揭幕曲線。
 function connectPages(){
-    // 只在操作同頁錨點時平滑捲動，跨頁直接落在選定象限。
-    document.addEventListener('click',e=>{
-        const a=e.target.closest('a[href]');
-        if(a&&a.hash&&a.pathname===location.pathname)document.documentElement.classList.add('browsing');
-    });
-    if(location.protocol!=='file:' && 'onpagereveal' in window){
-        // 快速連續導覽或瀏覽器取消快照時，交回原生換頁。
-        for(const type of ['pageswap','pagereveal']){
-            addEventListener(type,event=>event.viewTransition?.ready.catch(error=>{
-                if(error.name!=='AbortError'&&error.name!=='InvalidStateError')throw error;
-            }));
-        }
-        return;
-    }
-    const key='moodmart.incoming';
+    const root=document.documentElement,key='moodmart.incoming';
+    let incoming=false,transition=null,timer,epoch=0;
     try{
-        if(sessionStorage.getItem(key)===location.pathname&&!motionDisabled){
-            document.documentElement.classList.add('arriving');
-            const finish=()=>document.documentElement.classList.remove('arriving');
-            setTimeout(finish,650);
-            addEventListener('pagehide',finish,{once:true});
-        }
+        incoming=sessionStorage.getItem(key)===location.pathname;
         sessionStorage.removeItem(key);
-    }catch{return}
+    }catch{}
+    if(document.referrer){
+        const ref=new URL(document.referrer);
+        incoming=incoming||(ref.origin===location.origin&&ref.pathname!==location.pathname);
+    }
+    const nav=performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if(nav && nav.type==='reload')incoming=false;
+    function clear(){
+        clearTimeout(timer);
+        root.classList.remove('arriving');
+    }
+    function reveal(){
+        if(!incoming||root.classList.contains('arriving'))return;
+        root.classList.add('arriving');
+        timer=setTimeout(clear,950);
+    }
+    addEventListener('pageswap',event=>{
+        if(event.viewTransition)event.viewTransition.ready.catch(()=>{});
+    });
+    function capture(vt){
+        if(!vt){reveal();return}
+        clear();
+        transition=vt;
+        vt.ready.catch(()=>{if(transition===vt){incoming=true;reveal()}});
+    }
+    addEventListener('pagereveal',event=>capture(event.viewTransition));
+    // defer 腳本可能晚於 pagereveal，補查目前文件的快照。
+    if(document.activeViewTransition)capture(document.activeViewTransition);
+    addEventListener('pageshow',event=>{
+        if(event.persisted)incoming=true;
+        const current=epoch;
+        requestAnimationFrame(()=>{
+            if(epoch!==current||transition||!incoming)return;
+            if(document.activeViewTransition)return capture(document.activeViewTransition);
+            if(document.getAnimations&&document.getAnimations().some(a=>a.animationName==='emerge'))return;
+            reveal();
+        });
+    });
+    addEventListener('pagehide',()=>{epoch++;transition=null;clear()});
     document.addEventListener('click',event=>{
         const a=event.target.closest('a[href]');
-        if(!a||a.target||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
-        if(a.origin===location.origin&&a.pathname!==location.pathname){
+        if(!a||a.target||a.hasAttribute('download')||event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+        if(a.origin!==location.origin)return;
+        if(a.pathname===location.pathname){
+            if(a.hash)root.classList.add('browsing');
+        }else{
             try{sessionStorage.setItem(key,a.pathname)}catch{}
         }
     });
@@ -109,13 +163,13 @@ function mountChimes(){
     let ctx,output,last=-1,mood=1;
     function stop(){
         button.setAttribute('aria-pressed','false');
-        output?.disconnect();
-        ctx?.close().catch(()=>{});
+        if(output)output.disconnect();
+        if(ctx)ctx.close().catch(()=>{});
         ctx=output=null;
         last=-1;
     }
     function play(drop=false){
-        if(document.hidden||ctx?.state!=='running')return;
+        if(document.hidden||!ctx||ctx.state!=='running')return;
         const t=ctx.currentTime;
         if(t-last<.13)return;
         last=t;
@@ -162,28 +216,26 @@ function mountChimes(){
     addEventListener('pagehide',stop);
 }
 
-// 多條諧波共用包絡線，手勢改變振幅與峰值位置，停下後便不再重繪。
+// 多條諧波共用包絡線，手勢改變振幅與峰值位置，僅在可見時持續重繪。
 function mountScore(canvas){
     const ctx=canvas.getContext('2d');
+    if(!ctx)return;
     const hero=canvas.closest('.fluid-hero'),foot=canvas.closest('.footer');
     const host=hero||foot||canvas.closest('.journey');
-    let width=0,height=0,active=false,ticket=0,last=0,until=0,phase=1,position=.47,target=.47,level=.25;
+    let width=0,height=0,active=false,ticket=0,last=0,phase=1,position=.47,target=.47,level=.25;
     function draw(now){
         ticket=0;
         if(!active||!width||document.hidden)return;
-        const still=motionDisabled;
-        if(!still&&now-last<31){ticket=requestAnimationFrame(draw);return}
+        if(now-last<31){ticket=requestAnimationFrame(draw);return}
         const dt=Math.min(.065,(now-last)/1000);
         last=now;
-        const profile=emotionProfiles[hero?.dataset.emotion||'neutral'];
+        const profile=emotionProfiles[hero&&hero.dataset.emotion||'neutral'];
         const step=Number(canvas.dataset.step||0);
         const freq=hero?profile.frequency:[.65,1.12,1.85,1.35,.78][step];
         const energy=hero?profile.amplitude:[.34,.71,.53,.89,.36][step];
-        if(!still){
-            phase+=dt*(.55+level*1.3+profile.speed*.56);
-            position+=(target-position)*.1;
-            level*=Math.exp(-dt*1.4);
-        }
+        phase+=dt*(.55+level*1.3+profile.speed*.56);
+        position+=(target-position)*.1;
+        level*=Math.exp(-dt*1.4);
         // 柔線與短柱共用中心曲線，切換情緒時維持相位一致。
         function waveY(x,u){
             const dx=x-position;
@@ -226,32 +278,33 @@ function mountScore(canvas){
             ctx.lineTo(x*width,ridge*height+amp);
         }
         ctx.stroke();
-        if(!still&&now<until)ticket=requestAnimationFrame(draw);
+        ticket=requestAnimationFrame(draw);
     }
     function wake(burst=false){
-        if(burst&&!motionDisabled)level=1;
-        until=performance.now()+3200;
+        if(burst)level=1;
         if(active&&!ticket&&!document.hidden)ticket=requestAnimationFrame(draw);
     }
-    new ResizeObserver(()=>{
+    watchSize(canvas,()=>{
         const scale=Math.min(devicePixelRatio,1.5);
         width=canvas.clientWidth;height=canvas.clientHeight;
         canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
         ctx.setTransform(scale,0,0,scale,0,0);
         wake();
-    }).observe(canvas);
-    new IntersectionObserver(([entry])=>{active=entry.isIntersecting;if(active)wake()}).observe(canvas);
+    });
+    observeScenes(([entry])=>{active=entry.isIntersecting;if(active)wake()}).observe(canvas);
     host.addEventListener('pointermove',event=>{
-        if(motionDisabled)return;
         target=clamp(event.clientX/innerWidth);wake(true);
     },{passive:true});
     new MutationObserver(()=>wake(true)).observe(hero||canvas,{attributes:true,attributeFilter:['data-step','data-emotion']});
-    reducedMotion.addEventListener('change',()=>wake());
     document.addEventListener('visibilitychange',()=>wake());
 }
 
 // 同一幀先讀取畫面座標，之後才寫入樣式。離開畫面的段落停止運算。
 function directScenes(){
+    function transform(node,property,value){
+        if(property in node.style)node.style[property]=value;
+        else node.style.transform=property+'('+String(value).replace(' ',',')+')';
+    }
     const panels=[...document.querySelectorAll('.installation-art,.statement,.about-hero,.collection-index,.card-detail,#menu .mood-grid,.analysis-item,.team-photo,.steps')];
     const visible=new Set();
     const guide=document.querySelector('.journey .score');
@@ -262,8 +315,7 @@ function directScenes(){
         const h=innerHeight;
         const reading=clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-h));
         const positions=[...visible].map(el=>[el,el.getBoundingClientRect()]);
-        progress.style.setProperty('--read',reading);
-        if(motionDisabled)return;
+        if(progress)progress.style.setProperty('--read',reading);
         for(const [el,b] of positions){
             const enter=clamp((h-b.top)/Math.min(h*.73,b.height*.8+55));
             const travel=clamp((h-b.top)/(h+b.height));
@@ -274,9 +326,9 @@ function directScenes(){
                 el.querySelector('.stream').style.clipPath='inset(0 '+100*(1-enter)**2+'% 0 0)';
             }else if(el.matches('.about-hero')){
                 const exit=clamp(-b.top/b.height);
-                el.querySelector('img').style.scale=1+.18*exit;
-                el.querySelector('h1').style.translate=(-5*exit)+'vw 0';
-                el.querySelector('em').style.translate=(10*exit)+'vw 0';
+                transform(el.querySelector('img'),'scale',1+.18*exit);
+                transform(el.querySelector('h1'),'translate',(-5*exit)+'vw 0');
+                transform(el.querySelector('em'),'translate',(10*exit)+'vw 0');
             }else if(el.matches('.collection-index')){
                 const exit=clamp(-b.top/b.height);
                 [...el.children].forEach((link,i)=>link.style.transform='rotateX('+(-exit*(i%2?16:34))+'deg)');
@@ -286,9 +338,9 @@ function directScenes(){
             }else if(el.matches('.mood-grid')){
                 el.style.setProperty('--fold',.66*(1-enter)**2);
             }else if(el.matches('.analysis-item')){
-                el.querySelector('.score-line').style.scale=enter+' 1';
+                transform(el.querySelector('.score-line'),'scale',enter+' 1');
             }else if(el.matches('.team-photo')){
-                el.querySelector('img').style.scale=.88+.12*enter;
+                transform(el.querySelector('img'),'scale',.88+.12*enter);
             }else if(el.matches('.steps')){
                 const step=Math.min(4,Math.floor(clamp((h*.48-b.top)/b.height)*5));
                 if(guide.dataset.step!==String(step)){
@@ -299,14 +351,13 @@ function directScenes(){
         }
     }
     function schedule(){if(!ticket)ticket=requestAnimationFrame(render)}
-    const observer=new IntersectionObserver(entries=>{
+    const observer=observeScenes(entries=>{
         for(const entry of entries)entry.isIntersecting?visible.add(entry.target):visible.delete(entry.target);
         schedule();
     },{rootMargin:'100px'});
     panels.forEach(panel=>observer.observe(panel));
     const about=document.querySelector('.about-hero');
-    about?.addEventListener('pointermove',event=>{
-        if(motionDisabled)return;
+    if(about)about.addEventListener('pointermove',event=>{
         const glow=about.querySelector('.refraction');
         glow.style.setProperty('--light-x',event.clientX+'px');
         glow.style.setProperty('--light-y',event.clientY+scrollY+'px');
@@ -314,12 +365,6 @@ function directScenes(){
     addEventListener('scroll',schedule,{passive:true});
     addEventListener('resize',schedule);
     addEventListener('pageshow',schedule);
-    reducedMotion.addEventListener('change',()=>{
-        document.querySelectorAll('.installation-art,.installation-art img,.stream,.about-study,.about-hero h1,.about-hero em,.refraction,.collection-index a,.originals,.mood-grid,.score-line,.team-photo img').forEach(node=>node.removeAttribute('style'));
-        document.querySelectorAll('.playing').forEach(node=>node.classList.remove('playing'));
-        if(guide)delete guide.dataset.step;
-        schedule();
-    });
     schedule();
 }
 
@@ -392,7 +437,7 @@ function mountMaterial(stage) {
     spectrum.hidden = false;
 
     window.addEventListener("moodmart:motion", ({ detail }) => {
-        if (typeof detail?.emotion === "string" && Object.hasOwn(emotionProfiles, detail.emotion)) {
+        if (detail && typeof detail.emotion === "string" && Object.prototype.hasOwnProperty.call(emotionProfiles, detail.emotion)) {
             applyProfile(detail.emotion);
         }
     });
@@ -491,10 +536,11 @@ function makeGlassMesh() {
             const magnitude = Math.hypot(...n) || 1;
             normal.set(n.map(value => value/magnitude),3*index(i,j));
         }
-        const bubbleCenters=[.14,.61,.78].flatMap(fraction => {
+        const bubbleCenters=[];
+        for(const fraction of [.14,.61,.78]){
             const a=3*index(Math.floor(fraction*rings),0), b=3*index(Math.floor(fraction*rings),sides/2);
-            return [0,1,2].map(k=>(position[a+k]+position[b+k])*.5);
-        });
+            for(let k=0;k<3;k++)bubbleCenters.push((position[a+k]+position[b+k])*.5);
+        }
         return {position,normal,bubbleCenters};
     });
     const indices = new Uint16Array(count*6);
@@ -848,47 +894,81 @@ function makeGlassRenderer(canvas, gl, mesh) {
     return render;
 }
 
-// 缺少 WebGL 時以展品的本地透明定格作為替代，仍接受四象限和觸控操作。
-function makeGlassFallback(canvas,names,redraw) {
-    const ctx=canvas.getContext('2d');
-    const views=names.map(name => {
-        const photo=new Image();
-        photo.onload=redraw;
-        photo.src='images/glass-'+name+'.png';
-        return photo;
-    });
-    return state => {
-        const {width,height}=canvas;
-        const side=Math.min(width,height);
-        ctx.clearRect(0,0,width,height);
-        views.forEach((photo,i) => {
-            if (!photo.naturalWidth || state.weights[i]<.002) return;
-            ctx.save();
-            ctx.translate(width/2+side*state.pull[0]*.13,height/2-side*state.pull[1]*.13);
-            ctx.rotate(.025*Math.sin(state.time*.37)+state.pull[0]*.09);
-            ctx.scale(1+.07*Math.abs(state.pull[0]),1+.06*Math.abs(state.pull[1]));
-            ctx.globalAlpha=state.weights[i];
-            ctx.drawImage(photo,-side/2,-side/2,side,side);
-            ctx.restore();
-        });
-        if (state.hold>.01 || state.wave[2]<1.7) {
-            ctx.save();
-            ctx.globalCompositeOperation='source-atop';
-            const [r,g,b]=state.tint.map(x=>Math.round(255*x));
-            const unit=side/3.30;
-            function stain(point,radius,stops) {
-                const x=width/2+unit*point[0],y=height/2-unit*point[1];
-                const gradient=ctx.createRadialGradient(x,y,0,x,y,radius);
-                for(const [offset,alpha] of stops) gradient.addColorStop(offset,'rgba('+[r,g,b,alpha].join(',')+')');
-                ctx.fillStyle=gradient;
-                ctx.fillRect(x-radius,y-radius,2*radius,2*radius);
-            }
-            stain(state.contact,unit*.55,[[0,.65*state.hold],[1,0]]);
-            if(state.wave[2]<1.7) {
-                stain(state.wave,unit*(.16+state.liquidAge*.54),[[0,.24*Math.exp(-state.liquidAge*2)],[1,0]]);
-            }
-            ctx.restore();
+// 軟體光柵化沿用同一組 3D 頂點、法線與混合權重，深度緩衝處理自遮擋。
+function makeGlassFallback(canvas,mesh) {
+    const ctx=canvas.getContext('2d'), {profiles,indices}=mesh;
+    const vertices=new Float32Array(profiles[0].position.length*2);
+    let pixels,depth;
+    return state=>{
+        const {width:w,height:h}=canvas;
+        if(!pixels||pixels.width!==w||pixels.height!==h){
+            pixels=ctx.createImageData(w,h);
+            depth=new Float32Array(w*h);
         }
+        depth.fill(-Infinity);
+        const data=pixels.data;
+        data.fill(0);
+        const {time:t,weights,viewAngle,contact,pull,reshape,voiceShape:v,tint,wave,trace}=state;
+        const yaw=-.12+.19*Math.sin(t*.37)+viewAngle[0],pitch=viewAngle[1];
+        const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+        const roll=.055*Math.sin(t*.43)-.055,cr=Math.cos(roll),sr=Math.sin(roll);
+        const unit=Math.min(w,h)/3.3,zoom=(1+.065*v[0])*(1+.009*Math.sin(t*.96));
+        for(let i=0;i<vertices.length;i+=6){
+            const j=i/2;
+            let x=0,y=0,z=0,nx=0,ny=0,nz=0;
+            for(let k=0;k<4;k++){
+                const a=weights[k];
+                if(!a)continue;
+                const {position:p,normal:n}=profiles[k];
+                x+=p[j]*a;y+=p[j+1]*a;z+=p[j+2]*a;
+                nx+=n[j]*a;ny+=n[j+1]*a;nz+=n[j+2]*a;
+            }
+            x=x*(1+reshape*.05)+y*reshape*.065;
+            y=y*(1-reshape*.077)+.018*v[3]*Math.sin(x*3.2-t*4);
+            const py=cp*y-sp*z,pz=sp*y+cp*z,px=c*x+s*pz;
+            const u=(cr*px-sr*py)*zoom,b=(sr*px+cr*py)*zoom+.035*Math.sin(t*.76);
+            const dx=u-contact[0],dy=b-contact[1],near=Math.exp(-2.9*(dx*dx+dy*dy));
+            const fx=u+near*(pull[0]+.1*v[1]),fy=b+near*(pull[1]+.032*v[2]);
+            const d=Math.hypot(fx-wave[0],fy-wave[1])-.86*wave[2];
+            const ripple=Math.exp(-12*Math.abs(d)-2*wave[2])*state.drive;
+            const drag=trace[2]*Math.exp(-14*((fx-trace[0])**2+(fy-trace[1])**2));
+            const normalY=cp*ny-sp*nz,normalZ=sp*ny+cp*nz;
+            const normalX=c*nx+s*normalZ,front=Math.abs(c*normalZ-s*nx);
+            const flow=fy+.22*Math.sin(3*fx+state.liquidClock*4)+state.fluid[1]-.2*normalY;
+            const rim=(1-front)**3;
+            const line=Math.sin(8*normalY+normalX*3+flow);
+            const shine=.78*line**16+.43*rim+.65*ripple+drag;
+            const light=.43+.36*front+.14*line+.12*Math.sin(4*flow);
+            const dye=clamp(.48-.38*flow+near*state.hold*.35+v[2]*.1);
+            vertices[i]=w/2+unit*(fx+.012*ripple*normalX);
+            vertices[i+1]=h/2-unit*(fy+.012*ripple*normalY);
+            vertices[i+2]=(c*pz-s*x)*zoom+near*state.energy*.09;
+            for(let k=0;k<3;k++)vertices[i+3+k]=255*(shine+light*(1-(1-tint[k])*dye*1.55));
+        }
+        // 重心座標插值，重用像素緩衝，避免逐幀產生路徑及漸層物件。
+        const p=vertices;
+        for(let i=0;i<indices.length;i+=3){
+            const a=indices[i]*6,b=indices[i+1]*6,c=indices[i+2]*6;
+            const x=p[a],y=p[a+1],bx=p[b]-x,by=p[b+1]-y,cx=p[c]-x,cy=p[c+1]-y;
+            const det=bx*cy-by*cx;
+            if(!det)continue;
+            const left=Math.max(0,Math.ceil(Math.min(x,p[b],p[c])));
+            const right=Math.min(w-1,Math.floor(Math.max(x,p[b],p[c])));
+            const top=Math.max(0,Math.ceil(Math.min(y,p[b+1],p[c+1])));
+            const bottom=Math.min(h-1,Math.floor(Math.max(y,p[b+1],p[c+1])));
+            for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+                const u=((col-x)*cy-(row-y)*cx)/det;
+                const v=((row-y)*bx-(col-x)*by)/det;
+                const r=1-u-v;
+                if(u<0||v<0||r<0)continue;
+                const j=row*w+col,z=r*p[a+2]+u*p[b+2]+v*p[c+2];
+                if(z<=depth[j])continue;
+                depth[j]=z;
+                for(let k=3;k<6;k++)data[4*j+k-3]=r*p[a+k]+u*p[b+k]+v*p[c+k];
+                data[4*j+3]=238;
+            }
+        }
+        ctx.putImageData(pixels,0,0);
     };
 }
 
@@ -1007,7 +1087,7 @@ function mountGallery(gallery) {
     gallery.hidden=false;
     const palette=names.map(name => [1,3,5].map(start => parseInt(emotionProfiles[name].color.slice(start,start+2),16)/255));
     const mesh=makeGlassMesh();
-    const drawGround=makeCausticReceiver(gallery.querySelector('.shape-light'),mesh,palette);
+    const drawGround=mountEffect(makeCausticReceiver,gallery.querySelector('.shape-light'),mesh,palette);
     const state={
         weights:[1,0,0,0], scale:[1,1], tint:palette[0], time:0, energy:0, hold:0,
         contact:[0,0], pull:[0,0], fluid:[0,0], ground:[0,0,0],
@@ -1019,7 +1099,7 @@ function mountGallery(gallery) {
     gallery.addEventListener('moodmart:voice-features',event => {
         if(event.detail!==null && (!event.detail || typeof event.detail!=='object')) return;
         Object.entries(glassVoiceFeatures).forEach(([name,[min,max]],i) => {
-            const value=event.detail?.[name];
+            const value=event.detail && event.detail[name];
             if(event.detail===null) voiceTarget[i]=0;
             else if(Number.isFinite(value)) voiceTarget[i]=Math.max(min,Math.min(max,value));
         });
@@ -1028,38 +1108,45 @@ function mountGallery(gallery) {
     const velocity=[0,0], fluidVelocity=[0,0], target=[0,0], viewTarget=[0,0];
     const motion=names.map(name=>glassMotion[name]);
     const mixMotion=property=>motion.reduce((sum,profile,i)=>sum+state.weights[i]*profile[property],0);
-    let switchAt=-Infinity, fromWeights=state.weights.slice(), fromTint=state.tint.slice(), fromReshape=0;
+    let tintPending=true,switchAt=-Infinity, fromWeights=state.weights.slice(), fromTint=state.tint.slice(), fromReshape=0;
     let dragReach=motion[0].reach;
-    let lastGround=-Infinity, lastContact=-Infinity, dragLight=0, stillPulse=0;
+    let lastGround=-Infinity, lastContact=-Infinity, dragLight=0;
     let selected=0, pointer=null, pressed=false, started=0, previousPoint=[0,0], previousTime=0;
     let frame=0,last=0,visible=false,unit=1,draw;
-    // 進場、切換或觸碰後保留餘波，平靜後停止重繪。
-    let awakeUntil=0;
-    function wake(){ awakeUntil=performance.now()+4400;redraw(); }
-
-    const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
-    if (gl) {
-        try { draw=makeGlassRenderer(canvas,gl,mesh); }
-        catch (error) { console.warn('展品改用玻璃定格',error); }
+    const manualColor=!window.CSS||!CSS.registerProperty||!CSS.supports('color','color-mix(in srgb, black, white)');
+    let gl,backup;
+    function software(){
+        if(backup)return;
+        // 原畫布保持焦點與手勢，覆蓋層只負責顯示軟體繪製的影像。
+        backup=document.createElement('canvas');
+        backup.className='shape-art';
+        backup.style.pointerEvents='none';
+        backup.setAttribute('aria-hidden','true');
+        canvas.after(backup);
+        canvas.style.opacity='0';
+        draw=makeGlassFallback(backup,mesh);
+        resize();
+        redraw();
     }
-    if (!draw) {
-        if(gl) {
-            const replacement=canvas.cloneNode(false);
-            canvas.replaceWith(replacement);
-            canvas=replacement;
-        }
-        draw=makeGlassFallback(canvas,names,redraw);
-    } else {
-        canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); cancelAnimationFrame(frame); frame=0; });
-        canvas.addEventListener('webglcontextrestored',() => { draw=makeGlassRenderer(canvas,gl,mesh); redraw(); });
+    function hardware(){
+        try{
+            gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true});
+            if(!gl){draw=makeGlassFallback(canvas,mesh);return}
+            draw=makeGlassRenderer(canvas,gl,mesh);
+            if(backup){backup.remove();backup=null;canvas.style.opacity=''}
+            redraw();
+        }catch(error){console.warn('切換至軟體繪製',error);software()}
     }
+    canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();software()});
+    canvas.addEventListener('webglcontextrestored',hardware);
+    hardware();
     function select(name) {
-        wake();
         const next=names.indexOf(name);
         if(next!==selected) {
             fromWeights=state.weights.slice();
             fromTint=state.tint.slice();
             fromReshape=state.reshape;
+            tintPending=true;
             switchAt=performance.now();
             selected=next;
         }
@@ -1068,59 +1155,62 @@ function mountGallery(gallery) {
         gallery.querySelector('.shape-verse').textContent=emotionProfiles[name].quote;
         lastGround=-Infinity;
         for (const button of options.children) button.setAttribute('aria-pressed',String(button.dataset.emotion===name));
-        gallery.style.setProperty('--emotion-dark',emotionProfiles[name].color);
+        if(!manualColor)gallery.style.setProperty('--emotion-dark',emotionProfiles[name].color);
         gallery.querySelector('.shape-name').textContent=['Euphoria','Serenity','Intensity','Stillness'][selected];
         redraw();
     }
     function resize() {
         const width=canvas.clientWidth, height=canvas.clientHeight;
         if (!width || !height) return;
-        const light=(navigator.deviceMemory||8)<=4 || navigator.hardwareConcurrency<=4;
-        const dpr=Math.min(Math.max(devicePixelRatio,1.32),light?1.4:2,Math.sqrt((light?510000:1380000)/(width*height)));
+        const dpr=Math.min(Math.max(devicePixelRatio,1.32),2,Math.sqrt(1380000/(width*height)));
         lastGround=-Infinity;
         canvas.width=Math.max(1,Math.round(width*dpr));
         canvas.height=Math.max(1,Math.round(height*dpr));
+        if(backup){backup.width=canvas.width;backup.height=canvas.height}
         unit=Math.min(width,height)/3.30;
         state.scale=[2*unit/width,2*unit/height];
         redraw();
     }
     function tick(now) {
         frame=0;
-        if (!visible || document.hidden || gl?.isContextLost()) return;
+        if (!visible || document.hidden) return;
         const elapsed=last ? Math.min(.09,(now-last)/1000) : 1/60;
-        const still=motionDisabled;
-        if(!still && last && now-last<28) { redraw(); return; }
+        if(last && now-last<28) { redraw(); return; }
         last=now;
-        const phase=still?1:Math.max(0,Math.min(1,(now-switchAt)/1040));
+        const phase=Math.max(0,Math.min(1,(now-switchAt)/1040));
         const blend=phase*phase*(3-2*phase);
         const pigmentPhase=Math.max(0,Math.min(1,(phase-.07)/.93));
         const pigment=pigmentPhase*pigmentPhase*(3-2*pigmentPhase);
         state.weights=fromWeights.map((w,i)=>w+(Number(i===selected)-w)*blend);
         state.tint=fromTint.map((channel,i)=>channel+(palette[selected][i]-channel)*pigment);
+        if(manualColor&&tintPending){
+            tintPending=phase<1;
+            const fog=[227,233,237];
+            const rgb=state.tint.map((v,i)=>Math.round(102*v+.6*fog[i]));
+            gallery.style.setProperty('--glass-fog','rgb('+rgb.join(',')+')');
+        }
         state.reshape=fromReshape*(1-blend)+(phase<1 ? Math.sin(Math.PI*phase)**2*.82 : 0);
         const speed=names.reduce((sum,name,i) => sum+state.weights[i]*emotionProfiles[name].speed,0);
-        const voiceBlend=still ? 1 : 1-Math.exp(-elapsed*5.5);
+        const voiceBlend=1-Math.exp(-elapsed*5.5);
         voice.forEach((value,i) => { voice[i]+=(voiceTarget[i]-value)*voiceBlend; });
         const [rms,pitch,speechRate,valence,arousal]=voice;
-        state.voiceShape=[rms,pitch,valence,still?0:arousal];
+        state.voiceShape=[rms,pitch,valence,arousal];
         state.drive=mixMotion("resonance")+.18*arousal;
-        if (!still) {
-            state.time+=elapsed*(.32+speed*.56+state.energy*.8+arousal*.25);
-            state.liquidClock+=elapsed*(.10+speed*.26+state.energy*.16)*(1+.53*speechRate);
-            state.wave[2]=Math.min(9,state.wave[2]+elapsed*(.86+speed*.55));
-            state.liquidAge=Math.min(9,state.liquidAge+elapsed*(.69+speed*.31));
-            dragLight*=Math.exp(-elapsed*7);
-            state.trace[2]+=(dragLight-state.trace[2])*(1-Math.exp(-elapsed*13));
-        }
+        state.time+=elapsed*(.32+speed*.56+state.energy*.8+arousal*.25);
+        state.liquidClock+=elapsed*(.10+speed*.26+state.energy*.16)*(1+.53*speechRate);
+        state.wave[2]=Math.min(9,state.wave[2]+elapsed*(.86+speed*.55));
+        state.liquidAge=Math.min(9,state.liquidAge+elapsed*(.69+speed*.31));
+        dragLight*=Math.exp(-elapsed*7);
+        state.trace[2]+=(dragLight-state.trace[2])*(1-Math.exp(-elapsed*13));
         state.energy*=Math.exp(-elapsed*mixMotion("decay"));
         const gathering=pressed ? Math.min(1,Math.max(0,(now-started-180)/650)) : 0;
-        state.hold+=(gathering-state.hold)*(still ? 1 : 1-Math.exp(-elapsed*4.5));
+        state.hold+=(gathering-state.hold)*(1-Math.exp(-elapsed*4.5));
         const spring=mixMotion("spring"), damping=mixMotion("damping");
         const liquidSpring=mixMotion("liquidSpring"), viscosity=mixMotion("viscosity");
         dragReach=mixMotion("reach");
         const viewBlend=1-Math.exp(-elapsed*(pressed?9:mixMotion("viewReturn")));
         for(let axis=0;axis<2;axis++) {
-            state.viewAngle[axis]=still ? 0 : state.viewAngle[axis]+(viewTarget[axis]-state.viewAngle[axis])*viewBlend;
+            state.viewAngle[axis]=state.viewAngle[axis]+(viewTarget[axis]-state.viewAngle[axis])*viewBlend;
         }
         for(let axis=0;axis<2;axis++) {
             const steps=Math.ceil(elapsed*120), dt=elapsed/Math.max(1,steps);
@@ -1130,15 +1220,14 @@ function mountGallery(gallery) {
                 fluidVelocity[axis]+=((state.pull[axis]-state.fluid[axis])*liquidSpring-fluidVelocity[axis]*viscosity)*dt;
                 state.fluid[axis]+=fluidVelocity[axis]*dt;
             }
-            if(still) { state.pull[axis]=state.fluid[axis]=target[axis]; velocity[axis]=fluidVelocity[axis]=0; }
         }
-        const groundBlend=still?1:1-Math.exp(-elapsed*(2.1+speed*1.65));
-        const glint=still?0:state.trace[2]*.42+Math.exp(-state.wave[2]*3.2)*.55;
+        const groundBlend=1-Math.exp(-elapsed*(2.1+speed*1.65));
+        const glint=state.trace[2]*.42+Math.exp(-state.wave[2]*3.2)*.55;
         const lightTarget=[state.pull[0],state.pull[1],glint];
         state.ground.forEach((value,i)=>{state.ground[i]+=(lightTarget[i]-value)*groundBlend;});
-        if(now-lastGround>48 || still) { drawGround(state,unit); lastGround=now; }
-        draw(state);
-        if ((!still && (now<awakeUntil || pressed)) || (pressed && state.hold<1)) redraw();
+        if(drawGround&&now-lastGround>48) { drawGround(state,unit); lastGround=now; }
+        try{draw(state)}catch(error){if(!gl||backup)throw error;software()}
+        redraw();
     }
     function redraw() {
         if (!frame && visible && !document.hidden) frame=requestAnimationFrame(tick);
@@ -1149,15 +1238,8 @@ function mountGallery(gallery) {
     }
     function touch(p,now) {
         state.contact=p;
-        state.wave=[...p,motionDisabled ? .19 : 0];
-        state.liquidAge=motionDisabled ? .18 : 0;
-        if(motionDisabled) {
-            clearTimeout(stillPulse);
-            stillPulse=setTimeout(() => {
-                state.wave[2]=state.liquidAge=9;
-                redraw();
-            },260);
-        }
+        state.wave=[...p,0];
+        state.liquidAge=0;
         state.trace=[...p,0];
         dragLight=0;
         lastContact=now;
@@ -1172,19 +1254,14 @@ function mountGallery(gallery) {
         target.fill(0);
         viewTarget.fill(0);
         dragLight=0;
-        if(motionDisabled) state.trace[2]=0;
         redraw();
     }
-    for(const name of ['pointermove','pointerdown','pointerup','pointercancel','keydown','keyup','blur','pointerleave']){
-        canvas.addEventListener(name,wake,{passive:true});
-    }
-    gallery.addEventListener('moodmart:voice-features',wake);
     canvas.addEventListener('pointerdown',event => {
         if (!event.isPrimary || event.button!==0) return;
         const at=point(event);
         if(draw.hits && !draw.hits(at,state.scale)) return;
         pointer=event.pointerId;
-        canvas.setPointerCapture(pointer);
+        if(canvas.setPointerCapture)canvas.setPointerCapture(pointer);
         touch(at,performance.now());
     });
     canvas.addEventListener('pointermove',event => {
@@ -1208,7 +1285,6 @@ function mountGallery(gallery) {
             if(!draw.hits || draw.hits(p,state.scale)) {
                 state.trace[0]=p[0]; state.trace[1]=p[1];
                 dragLight=Math.min(.92,.27+speed*.075);
-                if(motionDisabled) state.trace[2]=.46;
             }
         }
         const dx=p[0]-state.contact[0],dy=p[1]-state.contact[1];
@@ -1238,32 +1314,26 @@ function mountGallery(gallery) {
     });
     canvas.addEventListener('keyup',release);
     canvas.addEventListener('blur',release);
-    new ResizeObserver(resize).observe(canvas);
-    new IntersectionObserver(([entry]) => {
+    watchSize(canvas,resize);
+    observeScenes(([entry]) => {
         visible=entry.isIntersecting;
         last=0;
-        if (visible) wake(); else release();
+        if (visible) redraw(); else release();
     }).observe(canvas);
     document.addEventListener('visibilitychange',() => { last=0; if(document.hidden) release(); else redraw(); });
-    reducedMotion.addEventListener('change',() => {
-        clearTimeout(stillPulse);
-        state.wave[2]=state.liquidAge=9;
-        state.trace[2]=0;
-        release();
-    });
     select(names[0]);
 }
 
-connectPages();
-mountChimes();
-directScenes();
-document.querySelectorAll('.score').forEach(mountScore);
+mountEffect(connectPages);
+mountEffect(mountChimes);
+mountEffect(directScenes);
+document.querySelectorAll('.score').forEach(canvas=>mountEffect(mountScore,canvas));
 const opening=document.querySelector('.arrival');
-if(opening)playArrival(opening);
+if(opening)mountEffect(playArrival,opening);
 const stage=document.querySelector('.fluid-stage');
-if(stage)mountMaterial(stage);
+if(stage)mountEffect(mountMaterial,stage);
 const gallery=document.querySelector('.shape-gallery');
-if(gallery){
+if(gallery)mountEffect(function prepareGallery(){
     let installed=false;
     // 先保留展品區塊，接近展間才建立網格及折射材質。
     gallery.hidden=false;
@@ -1272,20 +1342,26 @@ if(gallery){
         installed=true;
         prepare.disconnect();
         gallery.removeEventListener('moodmart:voice-features',install);
-        mountGallery(gallery);
+        mountEffect(mountGallery,gallery);
         if(event)gallery.dispatchEvent(new CustomEvent('moodmart:voice-features',{detail:event.detail}));
     }
     gallery.addEventListener('moodmart:voice-features',install);
-    const prepare=new IntersectionObserver(entries=>{
+    const prepare=observeScenes(entries=>{
         if(!entries.some(entry=>entry.isIntersecting))return;
         install();
     },{rootMargin:'520px 0px'});
     prepare.observe(gallery);
-}
+});
 // 每個象限兩張，開啟大圖後可連續切換八款。
 function mountPrints(){
     const dialog=document.querySelector('.print-view');
-    if(!dialog?.showModal)return;
+    if(!dialog)return;
+    if(!dialog.showModal){
+        dialog.hidden=true;
+        dialog.showModal=()=>{dialog.hidden=false;dialog.setAttribute('open','');dialog.querySelector('button').focus()};
+        dialog.close=()=>{dialog.hidden=true;dialog.removeAttribute('open');dialog.dispatchEvent(new Event('close'))};
+        dialog.addEventListener('keydown',e=>{if(e.key==='Escape')dialog.close()});
+    }
     const windowArt=dialog.querySelector('.view-art');
     const counter=dialog.querySelector('output');
     const download=dialog.querySelector('.download-view');
@@ -1317,7 +1393,7 @@ function mountPrints(){
         download.href=art.src;
         if(location.protocol!=='file:')download.download='mood-mart-'+new URL(art.src).pathname.split('/').pop();
         windowArt.className='view-art '+color;
-        windowArt.replaceChildren(image);
+        windowArt.textContent='';windowArt.append(image);
         if(render){
             download.removeAttribute('href');
             download.textContent='製作酒卡中…';
@@ -1379,4 +1455,4 @@ function mountPrints(){
         origin=null;
     });
 }
-mountPrints();
+mountEffect(mountPrints);

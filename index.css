@@ -5,7 +5,7 @@
 .arrival.opening:before,.arrival.opening:after{content:"";position:absolute;top:calc(50% - clamp(56px,7vw,140px));border-radius:50%;pointer-events:none}
 .arrival.opening:before{width:24px;height:26px;background:radial-gradient(circle at 35% 22%,white 8%,transparent 24%),linear-gradient(165deg,var(--mist),var(--paper) 65%,var(--accent));box-shadow:inset 1px 2px 4px white,inset -3px -2px 4px #52677477;animation:fall .5s cubic-bezier(.45,0,.9,.8) both}
 .arrival.opening:after{width:28px;height:7px;border:1px solid var(--accent);box-shadow:0 2px 3px white;animation:ring .48s .46s var(--ease) both}
-@keyframes fall{from{transform:translateY(-23svh) scale(.68,1.45)}90%{transform:translateY(0)}to{transform:scale(1.3,.2);opacity:0}}
+@keyframes fall{from{transform:translateY(-23vh) scale(.68,1.45);transform:translateY(-23svh) scale(.68,1.45)}90%{transform:translateY(0)}to{transform:scale(1.3,.2);opacity:0}}
 @keyframes ring{from{transform:translateY(18px) scale(.1)}to{transform:translateY(18px) scale(9,3);opacity:0}}
 .arrival>span{font:clamp(56px,11vw,210px)/1 var(--display);letter-spacing:-.05em;animation:rise .85s var(--ease) paused both}
 .arrival.opening>span{animation-play-state:running}
@@ -37,11 +37,11 @@
 .fluid-stage .score{position:absolute;z-index:1;top:58%;height:25%;opacity:.88;mask-image:linear-gradient(90deg,transparent,#000b 16%,black 43%,transparent 59%,transparent 67%,black 81%,transparent 93%)}
 .poster h1{
     position:absolute;left:calc(var(--edge) - .05em);top:40.5%;transform:translateY(-50%);
-    font:400 min(15.55vw,24svh)/.84 var(--display);letter-spacing:-.061em
+    font:400 min(15.55vw,24vh)/.84 var(--display);font:400 min(15.55vw,24svh)/.84 var(--display);letter-spacing:-.061em
 }
 .poster h1 span{display:block;white-space:nowrap}
 .poster h1 span:last-child{margin:.022em 0 0 .54em;letter-spacing:-.052em;color:var(--accent)}
-.chinese{position:absolute;writing-mode:vertical-rl;right:var(--edge);top:35%;font:400 clamp(22px,min(2.06vw,3.25svh),44px)/1.35 題字,var(--song);letter-spacing:.2em}
+.chinese{position:absolute;writing-mode:vertical-rl;right:var(--edge);top:35%;font:400 clamp(22px,min(2.06vw,3.25vh),44px)/1.35 題字,var(--song);font:400 clamp(22px,min(2.06vw,3.25svh),44px)/1.35 題字,var(--song);letter-spacing:.2em}
 .chinese:before{content:"";display:inline-block;vertical-align:middle;width:1px;height:2.25em;margin-bottom:.75em;background:linear-gradient(transparent,var(--brand))}
 .spectrum,.hero-note{position:absolute;z-index:3;bottom:4.6%;font-size:clamp(13px,1vw,18px);line-height:1.7}
 .spectrum{left:var(--edge);display:grid;grid-template-columns:auto auto;align-items:center;gap:.25rem 1.4vw}
@@ -118,7 +118,7 @@
 /* 展期共用一條基線，收藏入口作為尾聲。 */
 .visit-banner{
     position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:var(--paper);
-    --accent:#c5d1d8;--silver:#bfcdd344;min-height:78svh;display:grid;align-items:center
+    --accent:#c5d1d8;--silver:#bfcdd344;min-height:78vh;min-height:78svh;display:grid;align-items:center
 }
 .visit-space{position:absolute;inset:0;height:100%;object-fit:cover;object-position:50% 52%;z-index:-2;filter:saturate(.55)}
 .visit-banner:before{
@@ -147,7 +147,7 @@
     .fluid-stage:before{display:none}
     .fluid-stage:after{background:linear-gradient(180deg,transparent 68%,#e3e9ed 95%)}
     .fluid-stage .score{top:48%;height:27%;mask-image:linear-gradient(90deg,black,transparent 39%,transparent 51%,black 72%,transparent 89%)}
-    .poster h1{top:12%;left:50%;transform:translateX(-50%);font-size:min(16.65vw,12svh);display:flex;gap:.15em;line-height:1.05}
+    .poster h1{top:12%;left:50%;transform:translateX(-50%);font-size:min(16.65vw,12vh);font-size:min(16.65vw,12svh);display:flex;gap:.15em;line-height:1.05}
     .poster h1 span:last-child{margin:0}
     .chinese{top:40%;right:6%;font-size:clamp(18px,3.75vw,28px)}
     .spectrum,.hero-note{bottom:4%;font-size:13px}
@@ -159,7 +159,6 @@
 }
 @media(max-width:760px){
     /* 手機在水滴落下、第一圈漣漪展開後即轉入杯景。 */
-    .arrival.opening{animation-duration:1.06s}
     .running .echo:after{background:linear-gradient(transparent 63%,var(--fog) 77%)}
     .statement{grid-template-columns:1fr;gap:18px;text-align:center}
     .statement .section-title{font-size:min(14vw,88px)}
@@ -188,7 +187,7 @@
 }
 @media(max-width:600px){
     .frame{min-height:580px}
-    .poster h1{font-size:min(17.4vw,11svh);top:max(73px,12%)}
+    .poster h1{font-size:min(17.4vw,11vh);font-size:min(17.4vw,11svh);top:max(73px,12%)}
     .chinese{font-size:clamp(16px,4.4vw,23px);right:var(--edge);top:44%}
     .still{top:22%;height:58%;left:55%;mask-image:linear-gradient(transparent,#000 12%,#000 89%,transparent)}
     .fluid-stage:after{background:linear-gradient(180deg,#f5f6f770 15%,transparent 33% 59%,#e3e9ed 84%)}
@@ -213,4 +212,15 @@
     .spectrum-quote{font-size:11px}
     .hero-note{bottom:calc(3% + 88px + env(safe-area-inset-bottom,0px))}
     .poster h1{top:max(74px,11%);font-size:16.5vw}
+}
+
+@supports not (translate:0 1px){
+    @keyframes rise{from{opacity:.75;transform:translateY(12%)}}
+    .stream{transform:translate(-50%,-50%)}
+    .spectrum-reset:before{transition:transform .52s}
+    .spectrum-reset:hover:before{transform:rotate(-120deg)}
+    .sculpture img{transition:transform .7s var(--ease)}
+    .sculpture:hover img,.sculpture:focus img{transform:translateY(-3%)}
+    .sample img{position:relative;bottom:0;transition:bottom .5s var(--ease),box-shadow .5s}
+    .mood-card:hover img,.mood-card:focus img,.mood-card.picked img{bottom:4%}
 }

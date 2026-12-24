@@ -1,20 +1,20 @@
 /* 四片連續的景深，指向各自的象限 */
 .card-hero{
     display:grid;grid-template-columns:1fr auto;align-items:center;align-content:center;
-    position:relative;overflow:hidden;padding:clamp(104px,8.9vw,170px) var(--edge) 5svh;
+    position:relative;overflow:hidden;padding:clamp(104px,8.9vw,170px) var(--edge) 5vh;padding:clamp(104px,8.9vw,170px) var(--edge) 5svh;
     background:radial-gradient(ellipse at 50% 24%,#fff,transparent 63%),linear-gradient(172deg,#e2e7ea,var(--paper) 87%)
 }
 .card-hero .container{display:contents}
 .card-hero .eyebrow,.card-hero h1{grid-column:1/-1;text-align:center}
 .card-hero .eyebrow{margin:0 0 1vw}
-.card-hero h1{font:400 min(9vw,15svh)/.99 var(--display);letter-spacing:-.054em;white-space:nowrap}
+.card-hero h1{font:400 min(9vw,15vh)/.99 var(--display);font:400 min(9vw,15svh)/.99 var(--display);letter-spacing:-.054em;white-space:nowrap}
 .card-hero h1 br{display:none}
 .card-hero h1 em{color:var(--accent)}
 .card-hero .container>p:not(.eyebrow){font-size:clamp(13px,1vw,17px);color:var(--accent)}
 .card-hero .button{margin:0}
 .collection-index{
     grid-area:3/1/4/-1;display:flex;gap:clamp(6px,.68vw,14px);margin:clamp(28px,3.1vw,66px) 0;
-    height:clamp(236px,34svh,34vw);perspective:1600px
+    height:clamp(236px,34vh,34vw);height:clamp(236px,34svh,34vw);perspective:1600px
 }
 .collection-index a{
     overflow:hidden;flex:1;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;
@@ -43,7 +43,7 @@
 /* 每組雙聯畫共用一張展籤，詳情接在卡片下方自然展開。 */
 .emotion-section{padding:clamp(40px,4vw,82px) 0 clamp(46px,5vw,96px);position:relative;isolation:isolate}
 .emotion-section:before{
-    content:"";position:absolute;inset:0 0 auto;height:min(100%,100svh);z-index:-1;
+    content:"";position:absolute;inset:0 0 auto;height:min(100%,100vh);height:min(100%,100svh);z-index:-1;
     background:radial-gradient(ellipse at 50% 47%,color-mix(in srgb,var(--tone) 42%,white),transparent 68%)
 }
 .card-detail{text-align:center}
@@ -51,7 +51,7 @@
 .print h2{font:400 clamp(22px,2.2vw,42px)/1.1 var(--song);letter-spacing:.07em}
 .print span{font:400 clamp(48px,5.25vw,102px)/1 var(--display);letter-spacing:-.035em;vertical-align:-.06em;margin-right:.12em}
 .print p{margin-top:1em;font-size:clamp(12px,.96vw,16px);letter-spacing:.095em;color:var(--accent)}
-.folio{width:min(100%,62vw,78svh,940px);margin:clamp(34px,3.6vw,72px) auto}
+.folio{width:min(100%,62vw,78vh,940px);width:min(100%,62vw,78svh,940px);margin:clamp(34px,3.6vw,72px) auto}
 .originals{display:grid;grid-template-columns:1fr 1fr;gap:8%;perspective:1300px;padding-inline:2%}
 .originals button{position:relative;cursor:zoom-in;transition:translate .6s var(--ease);transform:rotate(-1.7deg) rotateY(var(--turn,0deg))}
 .originals button:last-child{transform:rotate(1.7deg) rotateY(calc(-1 * var(--turn,0deg)))}
@@ -82,11 +82,11 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 /* 燈箱保留完整比例，支援瀏覽器縮放、下載與鍵盤返回 */
 html:has(.print-view[open]){overflow:hidden}
 .print-view{position:fixed;inset:0;border:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;color:var(--paper);background:radial-gradient(ellipse at center,#3b4a52,var(--ink) 68%,var(--night))}
-.print-view[open]{display:grid;grid-template-rows:1fr auto;place-items:center;padding:52px 15px 16px}
+.print-view[open]{z-index:60;display:grid;grid-template-rows:1fr auto;place-items:center;padding:52px 15px 16px}
 .print-view::backdrop{background:var(--night)}
 .print-view :focus-visible{outline-color:var(--paper)}
 .view-art{width:100%;height:100%;display:grid;place-items:center;touch-action:pan-y pinch-zoom;min-height:0}
-.view-art>img{object-fit:contain;width:auto;max-width:100%;max-height:calc(100dvh - 138px);box-shadow:0 12px 30px -12px #1115;animation:place-print .45s var(--ease)}
+.view-art>img{object-fit:contain;width:auto;max-width:100%;max-height:calc(100vh - 138px);max-height:calc(100dvh - 138px);box-shadow:0 12px 30px -12px #1115;animation:place-print .45s var(--ease)}
 @keyframes place-print{from{transform:perspective(950px) rotateY(-14deg) scale(.95)}}
 .close-view,.download-view{position:absolute;top:5px;right:var(--edge)}
 .download-view{left:var(--edge);right:auto;display:flex;align-items:center;height:44px;font-size:14px;letter-spacing:.08em}
@@ -96,7 +96,7 @@ html:has(.print-view[open]){overflow:hidden}
 .view-controls output{font:500 14px/1.5 Arial,sans-serif;text-align:center;letter-spacing:.06em}
 @media(max-height:460px){
     .print-view[open]{padding:10px 58px;grid-template-rows:1fr}
-    .view-art>img{max-height:92dvh}
+    .view-art>img{max-height:92vh;max-height:92dvh}
     .view-controls{position:absolute;inset:50% 4px auto;justify-content:space-between;pointer-events:none}
     .view-controls button{pointer-events:auto}
     .view-controls output{position:absolute;bottom:60%;left:0;writing-mode:vertical-rl;font-size:10px}
@@ -109,15 +109,15 @@ html:has(.print-view[open]){overflow:hidden}
 @media(max-width:760px){
     .coordinates>div{grid-template-columns:1fr;gap:26px}
     .card-hero{grid-template-columns:1fr;justify-items:center;align-content:center;text-align:center;padding:86px var(--edge) 26px}
-    .card-hero h1{font-size:min(17.7vw,11.6svh);line-height:.94;margin-top:.08em}
+    .card-hero h1{font-size:min(17.7vw,11.6vh);font-size:min(17.7vw,11.6svh);line-height:.94;margin-top:.08em}
     .card-hero h1 br{display:block}
     .card-hero .container>p:not(.eyebrow){max-width:22em}
     .card-hero .button{margin-top:.6em}
-    .collection-index{width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:clamp(210px,32svh,73vw);margin:3.1vh 0;gap:7px}
+    .collection-index{width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:clamp(210px,32vh,73vw);height:clamp(210px,32svh,73vw);margin:3.1vh 0;gap:7px}
     .collection-index a{padding:13px 14px;align-items:start}
     .collection-index a:first-child{border-top-left-radius:18px}
     .collection-index a:last-child{border-bottom-right-radius:18px}
-    .collection-index strong{font-size:min(8vw,5svh)}
+    .collection-index strong{font-size:min(8vw,5vh);font-size:min(8vw,5svh)}
     .collection-index span,.collection-index i{font-size:17px}
     .folio{width:min(100%,490px);margin:32px auto}
     .print span{font-size:clamp(40px,11vw,62px)}
@@ -129,6 +129,13 @@ html:has(.print-view[open]){overflow:hidden}
 @media(max-height:650px) and (max-width:480px){
     .card-hero{padding:84px var(--edge) 12px}
     .card-hero h1{font-size:14.5vw}
-    .collection-index{margin:12px 0;height:34svh}
+    .collection-index{margin:12px 0;height:34vh;height:34svh}
     .card-hero .button{margin-top:4px}
+}
+
+@supports not (translate:0 1px){
+    .originals button{bottom:0;transition:bottom .6s var(--ease)}
+    .originals button:hover,.originals button:focus{bottom:3%}
+    .originals button:after{transform:translateX(-50%);transition:transform .4s}
+    .originals button:hover:after{transform:translateX(-50%) rotate(90deg)}
 }

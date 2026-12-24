@@ -5,12 +5,12 @@
     const stage=frame.querySelector('.fluid-stage');
     const poster=frame.querySelector('.poster');
     const echo=frame.querySelector('.echo');
-    const canvas=echo.querySelector('canvas');
+    let canvas=echo.querySelector('canvas');
     const first=echo.querySelector('.echo-first');
     const last=echo.querySelector('.echo-last');
     const narrow=matchMedia('(max-aspect-ratio: 1/1), (max-width:760px)');
     const ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
-    let warming=true, draw, ticket=0, distance=1, previous=-1;
+    let offset=0, draw, ticket=0, distance=1, previous=-1;
     // 由視線與球面的解析交點取得法線，雙次折射後取樣虛擬棚燈。
     // 水面依距離衰減，用波高的一階差分計算反射方向。
     function build(gl){
@@ -108,10 +108,65 @@
             gl.drawArrays(gl.TRIANGLES,0,3);
         };
     }
+    // 與著色器共用落點、時間軸、染色及波前速度。
+    function water2D(){
+        const ctx=canvas.getContext('2d');
+        return t=>{
+            const {width:w,height:h}=canvas,portrait=narrow.matches;
+            const mood=emotionProfiles[film.dataset.emotion||'neutral'];
+            const dye=mood.color||'#98AAB7';
+            const floor=h*(portrait ? .647:.69);
+            const bg=ctx.createLinearGradient(0,0,0,h);
+            bg.addColorStop(0,dye+'55');bg.addColorStop(.55,dye+'0d');bg.addColorStop(1,dye+'66');
+            ctx.fillStyle='#f7f9fb';ctx.fillRect(0,0,w,h);
+            ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+            ctx.save();
+            ctx.translate(w/2,floor);
+            ctx.scale(h,h/4.8);
+            const age=Math.max(0,t-.78),front=.18+3.7*age;
+            const freq=34+10*mood.amplitude;
+            const surface=ctx.createRadialGradient(0,0,0,0,0,1.8);
+            surface.addColorStop(0,dye+'bc');surface.addColorStop(.32,dye+'61');surface.addColorStop(1,dye+'00');
+            ctx.fillStyle=surface;ctx.fillRect(-2,-2,4,4);
+            for(let i=0;i<19;i++){
+                const r=.01+((i*.096+t*.28)%1.82);
+                const crest=Math.exp(-Math.abs(r-front)*6)*ramp(.77,.81,t);
+                const slope=.006*Math.sin(36*r-10*t)*Math.exp(-2*r)+
+                    (.018+.022*mood.amplitude)*Math.sin(freq*(r-front))*crest;
+                ctx.globalAlpha=Math.min(1,.46*Math.exp(-r*2)+crest*.8);
+                ctx.lineWidth=.012+.026*crest;
+                for(const sign of [-1,1]){
+                    ctx.strokeStyle=sign<0?'#526774':'white';
+                    ctx.beginPath();ctx.arc(0,slope+sign*.014,r,0,2*Math.PI);ctx.stroke();
+                }
+            }
+            ctx.restore();
+            const fall=clamp((t-.48)/.32);
+            const radius=h*(portrait ? .124:.184)*ramp(.13,.37,t)*(1-ramp(.74,.82,t));
+            if(radius<=0)return;
+            const stretch=1+.08*Math.sin(t*24)+.3*fall;
+            ctx.save();
+            ctx.translate(w/2+h*.14*Math.sin(t*8)*(1-ramp(.12,.55,t)),
+                h*(.5-(portrait ? .006:.095)+fall*fall*(portrait ? .18:.31)));
+            ctx.scale(radius/Math.sqrt(stretch),radius*stretch);
+            ctx.beginPath();ctx.arc(0,0,1,0,2*Math.PI);ctx.clip();
+            const glass=ctx.createLinearGradient(0,-1,0,1);
+            ['#526774','#ffffff',dye,'#f5f6f7','#526774',dye,'#ffffff'].forEach((color,i)=>glass.addColorStop(i/6,color));
+            ctx.fillStyle=glass;ctx.fillRect(-1,-1,2,2);
+            const rim=ctx.createRadialGradient(0,0,.42,0,0,1);
+            rim.addColorStop(0,dye+'55');rim.addColorStop(.78,'#52677444');
+            rim.addColorStop(.94,'#ffffffdf');rim.addColorStop(1,'#526774');
+            ctx.fillStyle=rim;ctx.fillRect(-1,-1,2,2);
+            const glint=ctx.createRadialGradient(-.32,-.54,0,-.32,-.54,.22);
+            glint.addColorStop(0,'white');glint.addColorStop(1,'#ffffff00');
+            ctx.fillStyle=glint;ctx.fillRect(-1,-1,2,2);
+            ctx.restore();
+        };
+    }
     function position(){
         ticket=0;
         if(!film.classList.contains('running'))return;
-        const p=clamp(-film.getBoundingClientRect().top/distance);
+        const p=clamp((-film.getBoundingClientRect().top-offset)/distance);
         if(p===previous)return;
         if(previous>=0&&previous<.78&&p>=.78)dispatchEvent(new Event('moodmart:drop'));
         previous=p;
@@ -126,60 +181,47 @@
         echo.style.clipPath=cut>=1?'none':'circle('+cut*104+'vmax at '+x+'% '+y+'%)';
         first.style.opacity=ramp(.22,.4,p)*(1-ramp(.53,.68,p));
         last.style.opacity=ramp(.63,.83,p);
-        if(cut>0&&draw)draw(p);
+        if(cut>0&&draw){try{draw(p)}catch(error){software();draw(p)}}
     }
     function seek(){if(!ticket&&film.classList.contains('running'))ticket=requestAnimationFrame(position)}
     function layout(){
-        const active=(warming||!!draw)&&!motionDisabled&&innerHeight>=frame.offsetHeight-2;
-        film.classList.toggle('running',active);
-        if(active){
-            frame.append(echo);
-            distance=film.offsetHeight-frame.offsetHeight;
-            const cap=narrow.matches?780000:1550000;
-            const scale=Math.min(devicePixelRatio,1.6,Math.sqrt(cap/(frame.clientWidth*frame.clientHeight)));
-            canvas.width=Math.round(frame.clientWidth*scale);
-            canvas.height=Math.round(frame.clientHeight*scale);
-            previous=-1;
-            position();
-        }else{
-            film.append(echo);
-            for(const el of [poster,echo,first,last,stage])el.removeAttribute('style');
-        }
+        film.classList.add('running');
+        if(echo.parentNode!==frame)frame.append(echo);
+        // 矮螢幕先自然捲過超出視窗的海報，再固定可見區域，保留整段捲動距離。
+        const h=frame.offsetHeight,w=frame.clientWidth;
+        offset=Math.max(0,h-innerHeight);
+        frame.style.top=-offset+'px';
+        film.style.minHeight=(h+1.14*(h-offset))+'px';
+        echo.style.top=offset+'px';
+        echo.style.height=(h-offset)+'px';
+        distance=Math.max(1,film.offsetHeight-h);
+        const scale=Math.min(devicePixelRatio,1.6,Math.sqrt(1550000/(w*(h-offset))));
+        const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round((h-offset)*scale));
+        if(canvas.width!==width)canvas.width=width;
+        if(canvas.height!==height)canvas.height=height;
+        previous=-1;
+        seek();
+    }
+    function software(){
+        const next=canvas.cloneNode(false);
+        canvas.replaceWith(next);
+        canvas=next;
+        draw=water2D();
+        previous=-1;
+        seek();
     }
     function init(){
-        warming=false;
-        if(!motionDisabled&&!draw){
+        try{
             const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false});
-            if(gl)try{draw=build(gl)}catch(err){console.warn('改為靜態詩句',err)}
-        }
-        layout();
+            if(!gl)return software();
+            draw=build(gl);
+            canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();software()},{once:true});
+        }catch(error){console.warn('水面改用 Canvas 2D',error);software()}
     }
     new MutationObserver(()=>{previous=-1;seek()}).observe(film,{attributes:true,attributeFilter:['data-emotion']});
-    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();draw=null;layout()});
-    canvas.addEventListener('webglcontextrestored',init);
-    reducedMotion.addEventListener('change',init);
     addEventListener('scroll',seek,{passive:true});
     addEventListener('resize',layout);
     addEventListener('pageshow',layout);
-    // 保留捲動距離。手機先畫出酒杯，收到手勢時再預熱下一幕。
     layout();
-    if(narrow.matches&&!location.hash&&!scrollY&&!motionDisabled){
-        const intent=new AbortController();
-        const start=()=>{intent.abort();init()};
-        for(const type of ['touchstart','wheel','keydown','scroll']){
-            addEventListener(type,start,{passive:true,signal:intent.signal});
-        }
-        return;
-    }
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if(opening&&!opening.hidden){
-            const afterOpening=new MutationObserver(()=>{
-                if(!opening.hidden)return;
-                afterOpening.disconnect();
-                init();
-            });
-            afterOpening.observe(opening,{attributes:true,attributeFilter:['hidden']});
-        }else if('requestIdleCallback' in window)requestIdleCallback(init,{timeout:480});
-        else setTimeout(init,0);
-    }));
+    requestAnimationFrame(()=>{init();previous=-1;seek()});
 })();
